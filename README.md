@@ -1,214 +1,75 @@
-# 🤖 AI Programming – Hishtalmot2027
+# AI Programming in C# · Hishtalmot2027
 
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/)
-[![OpenAI SDK](https://img.shields.io/badge/OpenAI-SDK-412991?logo=openai&logoColor=white)](https://github.com/openai/openai-dotnet)
-[![Gemini SDK](https://img.shields.io/badge/Google-Gemini%20SDK-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Razor Pages](https://img.shields.io/badge/ASP.NET-Razor%20Pages-blueviolet)](https://learn.microsoft.com/aspnet/core/razor-pages/)
+These console projects show how to add an agent to a C# application. First, the program sends a question to GPT, Claude or Gemini. Later, the agent can call a C# method in the application, search documentation through a remote MCP server, or return a file that the application saves. The same C# calls can be used in a student's server project.
 
-Created by **[Gilad Markman](https://webprogramming.azurewebsites.net/)**
+Course materials by Gilad Markman. [Author's site](https://webprogramming.azurewebsites.net/) · [Course slides](https://www.dropbox.com/scl/fo/upt25ke47aqeprnccitla/AEdxFqKDXbm_cGPXEY_w8h4?rlkey=v58m7u94svuz3owii4xjigft4&dl=0) · [Video playlist](https://www.youtube.com/playlist?list=PLDDjraqDVBZYs5J5PCp_KSXCeP29JzYuM)
 
----
+## Run your first example in Visual Studio
 
-<a id="overview"></a>
-## הרצה ראשונה ב־Visual Studio
+1. Open the `Hishtalmot2027` branch and load [SK.sln](SK.sln) in **Visual Studio 2026** with the **.NET 10 SDK**. The Windows Forms examples use the **.NET desktop development** workload. The optional Razor Pages project also uses **ASP.NET and web development**.
+2. If you already have a `.env` file beside the solution, use it. For a fresh checkout, copy [.env_example](.env_example) to `.env` in the same folder. Set the key for the model you intend to run.
+3. In **Solution Explorer**, right-click **Lesson_1_intro** and select **Set as Startup Project**. Beside the green Run button, choose **GPT**, **Claude** or **Gemini**. Press **F5** and enter a question in the console.
+4. To see the model use a tool, set **Lesson_8_MCP** as the startup project, choose **GPT** or **Claude**, and press **F5**. Press **Enter** at the prompt to run the built-in question about streaming Responses in C#. The console prints the name of the tool when the model calls it, followed by the answer.
 
-1. פותחים את **SK.sln** ב־**Visual Studio 2026** עם **.NET 10 SDK**. בכיתה מתקינים את עומס העבודה **.NET desktop development**. דוגמת Razor דורשת גם **ASP.NET and web development**.
-2. יוצרים פעם אחת קובץ `.env` ליד `SK.sln` לפי `.env_example`. ממלאים רק את מפתח הספק שבוחרים.
-3. לוחצים בלחצן הימני על **Lesson_1_intro**, בוחרים **Set as Startup Project**, בוחרים **GPT**, **Claude** או **Gemini** ליד החץ הירוק ולוחצים **F5**. מקלידים הודעה בחלון ה־Console.
-4. לדוגמת סוכן מפעיל כלים בוחרים ב־**Lesson_8_MCP**. מריצים את אותה שאלה עם GPT או Claude. ספק המודל קורא לשרת התיעוד של OpenAI. צריך רק מפתח של המודל שנבחר. [דוגמת MCP](Lesson_8_MCP/README.md)
+| Provider | Key in `.env` | API used by the C# examples |
+|---|---|---|
+| OpenAI | `OPENAI_API_KEY` | GPT uses the Responses API for conversation and tools. The vector examples use the dedicated embeddings client. |
+| Anthropic | `ANTHROPIC_API_KEY` | Claude uses the Messages API. The basic chat examples use the official SDK's `AsIChatClient` adapter. |
+| Google | `GOOGLE_API_KEY` | Gemini uses the Google Gen AI SDK's `GenerateContentAsync` for chat, tools and media. |
 
-**תמונות ותרשימים.** הפרויקטים `Lesson_9_Simple_Image` ו־`Lesson_8_Python_Plot` רצים ב־F5 ומציגים את נתיב הקובץ. GPT יוצר תמונה עם כלי יצירת התמונות ותרשים עם Code Interpreter. הכלי של Claude מריץ Pillow או matplotlib על שרתי Anthropic ושומר PNG. הרצת התרשים אינה דורשת התקנת Python בכיתה.
+The default text models are `gpt-5.4-mini`, `claude-sonnet-5-5` and `gemini-3.8-flash`. To change them, set `OPENAI_MODEL`, `ANTHROPIC_MODEL` or `GEMINI_MODEL` in `.env`. The GPT image tool has its own `OPENAI_IMAGE_MODEL` setting. [Model and key settings](CourseAI/CourseModels.cs)
 
-**קול, Embeddings ומסמכים.** בדוגמת הקול Claude מכין קריינות ו־Gemini TTS מפיק WAV, ולכן במסלול זה דרושים שני מפתחות. בשיעורי הדמיון והחיפוש נשמר אותו מקודד OpenAI כדי לשמור על תאימות לאינדקס. Claude מסביר את מדדי הדמיון או משתמש בתוצאות החיפוש. בשיעור ה־PDF המתארח אצל הספק, GPT מחפש במסמכים דרך File Search ו־Claude מקבל את המסמך בשיחה.
+## Three examples worth opening first
 
-ברירות המחדל למודלים והגדרות המפתחות נמצאות ב־[CourseModels.cs](CourseAI/CourseModels.cs). ב־WinForms וב־Razor אפשר להגדיר `COURSE_PROVIDER=claude` בקובץ `.env`.
+| To see how to… | Start here | What to look for |
+|---|---|---|
+| Let an agent call your own C# code | [GPT date and time example](Lesson_8_Tools/Tools3_GPT.cs) | The model requests `GetDate` or `GetTime`. The application runs the method and sends back its result with the call ID. |
+| Give an agent a tool that already exists | [MCP console program](Lesson_8_MCP/Program.cs) · [GPT request](Lesson_8_MCP/GptMcp.cs) · [Claude request](Lesson_8_MCP/ClaudeMcp.cs) | Both requests give the model access to `search_openai_docs` on the public OpenAI Docs MCP server. The model provider handles the exchange with the server. Only the selected model's key is needed. The MCP server is free to access. Model usage follows the provider's pricing. |
+| Save an artifact from the model | [Create an image](Lesson_9_Simple_Image/CreateImage.cs) · [Draw a Python chart](Lesson_8_Python_Plot/SavePythonPlot.cs) | Both projects save a PNG and print its path. The image example writes bytes to `Images`. The chart example plots four months of reading data and writes to `Plots`. Python runs on the provider's server. |
 
-### לולאת כלים לפי תיעוד הספקים
+For GPT image generation, the SDK exposes the PNG bytes on the typed image result as `ImageResultBytes`. A chart produced by Code Interpreter follows a different path. The response contains a file reference, and `DownloadContainerFileAsync` downloads the bytes. For Claude, the hosted code tool draws or edits the PNG with Python, and the Anthropic Files API downloads it. [GPT media helper](CourseAI/ResponsesMedia.cs) · [Claude file helper](CourseAI/ClaudeFiles.cs)
 
-- **GPT Responses.** בשיעור הכלים היישום עובר על כל הבקשות לפונקציות C#, מפעיל כל פונקציה ושולח את התוצאות יחד עם מזהי הקריאות. הוא שומר את פריטי הפלט המקוריים בהיסטוריה לסבב הבא. [OpenAI Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-- **Gemini.** הדוגמאות הקיימות ממשיכות להשתמש ב־`GenerateContentAsync`. הן שומרות את הודעת המודל המלאה ומחזירות את שם הפונקציה ואת המזהה שהתקבל. Google ממשיכה לתמוך בממשק זה וממליצה על Interactions API לפיתוח חדש. [מדריך המעבר של Google](https://ai.google.dev/gemini-api/docs/migrate-to-interactions)
-- **Claude.** בדוגמאות השיחה משתמשים ב־SDK הרשמי וב־`AsIChatClient`. בפרויקט ה־MCP משתמשים ישירות ב־Messages ובכלי החיפוש שמופעל אצל הספק. [Anthropic C# SDK](https://platform.claude.com/docs/en/api/sdks/csharp) · [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)
+## Lesson guide
 
-## 📋 Overview
+### Model basics
 
-This branch is a step-by-step, hands-on course covering how to call modern LLMs from **.NET 10** using the official vendor SDKs:
+| Project | What the example does |
+|---|---|
+| [1 · Introduction](Lesson_1_intro/Program.cs) | Sends one question through the selected SDK. Use `--http` to see the underlying HTTP request. Use `--tokens` for the local tokenizer demonstration, or `--claude --tokens` to count input tokens with Claude. |
+| [2 · Stateless calls](Lesson_2_StateLess/Program.cs) | Sends only the latest question. Give the model a name, then ask for it in the next turn. |
+| [3 · History](Lesson_3_History/Program.cs) | Repeats the same conversation while keeping earlier turns. The GPT variant `--server-history` continues the conversation with the previous response ID. |
+| [4 · System prompts](Lesson_4_Prompts/Program.cs) | Reads an instruction once and applies it throughout the conversation. Try “Answer in one sentence” with each of the three providers. |
+| [5 · Model settings](Lesson_5_settings/Program.cs) | GPT sets an output limit and reasoning effort. Claude sets an output limit of 512 tokens. Gemini demonstrates sampling settings and a stop sequence. |
+| [6 · Streaming](Lesson_6_streaming/Program.cs) | Uses `await foreach` to print text as it arrives. Compare the three providers' streaming code in the same project. |
+| [7 · Structured output](Lesson_7_JSON/Program.cs) | Requests a list of countries and populations as text, then as JSON requested in the prompt, then with a schema. The examples parse the structured answer into C# objects. |
 
-- **OpenAI .NET SDK** (**Responses API**)
-- **Google Gemini .NET SDK**
+### Agents and tools
 
-Each lesson is a standalone console app (or WinForms / Razor Pages app) that isolates a single concept — stateless calls, history, prompting, streaming, structured output, tool calling, image & voice generation, embeddings, and RAG.
+| Project | What the application runs |
+|---|---|
+| [8 · Date and time tools](Lesson_8_Tools/Program.cs) | The default example exposes real C# functions. The earlier `--one-step` and `--multi-step` examples show how a model can select an action using structured JSON. |
+| [8 · Web search from C#](Lesson_8_Tools2/Program.cs) | The model can request a Tavily search. The application calls Tavily with `TAVILY_API_KEY` and returns the results to the model. |
+| [8 · Database tools](Lesson_8_Tools3/Program.cs) | The model can inspect the schema and request SQL operations against the course database. The example uses `AI_Programming.mdf` and the SQL Server LocalDB instance named in [SQLTools.cs](Lesson_8_Tools3/SQLTools.cs). |
+| [8 · Provider-hosted web search](Lesson_8_Tools4/Program.cs) | GPT, Claude and Gemini each use their provider's hosted web search tool. |
+| [8 · Remote MCP](Lesson_8_MCP/Program.cs) | GPT and Claude search the same OpenAI documentation server. The application sends one model request. The project includes separate Visual Studio launch profiles for the two providers. |
+| [8 · Combined tools](Lesson_8_Tools5/Program.cs) | Combines local tools with hosted search and artifact generation. The trace shows tool calls, results and available execution output. |
 
-> **Note:** The repository is named **SK** because the `main` branch is built around **Microsoft Semantic Kernel**.
+In the explicit GPT and Gemini loops, one model response may request several C# functions. The application collects the results, returns them together, and finishes when there are no local calls left. After five tool rounds it asks for the final answer with further calls disabled. In the Claude date and time example, the SDK invokes the registered C# functions. [GPT loop](Lesson_8_Tools/Tools3_GPT.cs) · [Gemini loop](Lesson_8_Tools/Tools3_Gemini.cs) · [Claude tools](Lesson_8_Tools/ClaudeTools.cs)
 
+GPT keeps the response items in the conversation history and matches each result to its call ID. Gemini keeps the full model turn and returns the function name and ID with the result. For the provider-specific details, see [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Google's guide to migrating from GenerateContent to Interactions](https://ai.google.dev/gemini-api/docs/migrate-to-interactions), and the [Anthropic C# SDK guide](https://platform.claude.com/docs/en/api/sdks/csharp).
 
----
+### Images, voice and documents
 
-## 📚 Table of Contents
+| Project | What it produces or retrieves |
+|---|---|
+| [9 · Images and voice](Lesson_9_images_Voice/Program.cs) | The default voice path reads text aloud with Gemini TTS and saves a WAV file. Selecting Claude adds a narration preparation step and requires both Anthropic and Google keys. Use `--image` for image generation. |
+| [9 · Create or edit an image](Lesson_9_images_Voice_2/Program.cs) | The default action edits a source image in the project's `Img` folder. Use `--create` for a new image. GPT and Gemini use image generation tools or models. Claude uses hosted Python to edit or draw the image. |
+| [10 · Embeddings](Lesson_10_Embedding/Program.cs) | Creates OpenAI embeddings for sentences and calculates cosine similarity in C#. Selecting Claude adds an explanation of those scores and still requires the OpenAI embedding key. |
+| [11 · Search a Pinecone index](Lesson_11_RAG/Program.cs) | Optionally splits a PDF into chunks and indexes them using OpenAI embeddings. GPT or Claude can then search the chunks to answer questions. This example needs `PINECONE_API_KEY` and access to the index configured in [PineconeClient.cs](Lesson_11_RAG/PineconeClient.cs). |
+| [11 · Ask questions about a PDF](Lesson_11_RAG_srv/Program.cs) | Choose a PDF from the project's `Data` folder. GPT uploads it, waits for indexing, and uses hosted File Search. Claude attaches the PDF to the conversation. Each path uses only its own model key. |
 
-- [Overview](#overview)
-- [Slides](#slides)
-- [Video Playlist](#video-playlist)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Environment Setup](#environment-setup)
-- [Lessons](#lessons)
-  - [Lesson 1 – Introduction](#lesson-1)
-  - [Lesson 2 – Stateless Calls](#lesson-2)
-  - [Lesson 3 – Chat History](#lesson-3)
-  - [Lesson 4 – Prompts](#lesson-4)
-  - [Lesson 5 – Model Settings](#lesson-5)
-  - [Lesson 6 – Streaming](#lesson-6)
-  - [Lesson 7 – Structured Output (JSON)](#lesson-7)
-  - [Lesson 8 – Tools / Function Calling / ReAct Loop](#lesson-8)
-  - [Lesson 9 – Images & Voice](#lesson-9)
-  - [Lesson 10 – Embeddings](#lesson-10)
-  - [Lesson 11 – RAG](#lesson-11)
-  - [Lesson 12 – Razor Pages UI](#lesson-12)
-  - [WinForm Projects](#winforms)
-- [License](#license)
+### User interfaces
 
----
+The [Razor Pages project](Lesson_12_Razor_Pages) includes chat, PDF summarization, document search, images and voice. Its chat and summarization pages use GPT Responses or Claude Messages. Set `COURSE_PROVIDER=claude` in `.env` to select Claude. The document search page uses a local Chroma service and OpenAI embeddings.
 
-<a id="slides"></a>
-## 🎞️ Slides
-
-PowerPoint presentations for this tutorial are available here:
-[**📂 Download from Dropbox**](https://www.dropbox.com/scl/fo/upt25ke47aqeprnccitla/AEdxFqKDXbm_cGPXEY_w8h4?rlkey=v58m7u94svuz3owii4xjigft4&dl=0)
-
-<a id="video-playlist"></a>
-## 🎥 Video Playlist
-
-Watch the full step-by-step tutorial on YouTube:
-[**▶️ AI Programming Playlist**](https://www.youtube.com/playlist?list=PLDDjraqDVBZYs5J5PCp_KSXCeP29JzYuM)
-
----
-
-<a id="tech-stack"></a>
-## 🧰 Tech Stack
-
-- **.NET 10**, C# 14
-- **OpenAI SDK** – Responses, hosted tools, images and embeddings
-- **Google Gemini SDK** – chat, embeddings, image generation
-- **DotNetEnv** – `.env` loading for API keys
-- **Tavily API** – web search tool
-- **Pinecone** – vector database for RAG
-- **UglyToad.PdfPig / iText7** – PDF parsing
-- **SQL Server (LocalDB)** – `AI_Programming.mdf` used by SQL tools
-- **ASP.NET Core Razor Pages** & **WinForms** – UI front-ends
-
-<a id="getting-started"></a>
-## 🚀 Getting Started
-
-Open SK.sln from the Hishtalmot2027 checkout in Visual Studio 2026 and choose a startup project.
-
-<a id="environment-setup"></a>
-## Environment setup
-
-Copy .env_example to .env beside SK.sln if you need a local settings file. Use OPENAI_API_KEY, ANTHROPIC_API_KEY or GOOGLE_API_KEY for the corresponding provider. Configure Tavily or Pinecone only for lessons using these services.
-
-<a id="lessons"></a>
-## 📖 Lessons
-
-<a id="lesson-1"></a>
-### 👋 Lesson 1 – Introduction (`Lesson_1_intro`)
-First contact with the models. Shows **multiple ways** of making the same call so you can compare them side-by-side:
-
-- `OpenAI_Http.cs` – raw `HttpClient` call to the OpenAI REST endpoint
-
-- `OpenAI_SDK_Response.cs` – using the newer **Responses API**
-
-- `Gemini_Http.cs` / `Gemini_SDK.cs` and `ClaudeIntro.cs` show HTTP and SDK access.
-- `Tokens.cs` – tokenizer demo (counting tokens)
-
-
-
-<a id="lesson-2"></a>
-### 🎯 Lesson 2 – Stateless Calls (`Lesson_2_StateLess`)
-Demonstrates that a plain completion call has **no memory**. Each request is independent — the model does not remember previous turns. Separate files for OpenAI Responses, Claude Messages, and Gemini.
-
-<a id="lesson-3"></a>
-### 💬 Lesson 3 – Chat History (`Lesson_3_History`)
-Adds state by maintaining a **message history** list and resending it every turn. Shows both the OpenAI Chat/Responses flow and the Gemini flow. Includes a small server-side variant (`OpenAI_SDK_Response_srv.cs`) showing how the Responses API can persist state server-side via `previous_response_id`.
-
-<a id="lesson-4"></a>
-### ✍️ Lesson 4 – Prompts (`Lesson_4_Prompts`)
-Focuses on **prompt engineering**: system messages, roles, instructions, and how prompt structure changes the model's answer. Same three flavors (OpenAI Chat, OpenAI Responses, Gemini).
-
-<a id="lesson-5"></a>
-### ⚙️ Lesson 5 – Model Settings (`Lesson_5_settings`)
-Explores generation parameters: `temperature`, `top_p`, `max_tokens`, `frequency_penalty`, `presence_penalty`, stop sequences, etc. — and how they influence the output.
-
-<a id="lesson-6"></a>
-### 🌊 Lesson 6 – Streaming (`Lesson_6_streaming`)
-Streaming responses token-by-token using `IAsyncEnumerable` / `await foreach`.
-- `OpenAI_SDK_Response.cs` – OpenAI streaming
-- `Gemini_SDK.cs` – Gemini streaming
-- `YieldExample.cs` – a standalone demo of C# `yield return` / async streams as a primer for the streaming pattern.
-
-<a id="lesson-7"></a>
-### 🧱 Lesson 7 – Structured Output (JSON) (`Lesson_7_JSON`)
-Forcing the model to return valid, typed **JSON** matching a C# schema.
-- `Student.cs`, `Country.cs`, `CountriesResponse.cs` – target DTOs
-- `JSON_example.cs` – plain JSON parsing helpers
-- `OpenAI_example.cs` / `Gemini_example.cs` – using each SDK's structured-output / JSON-schema feature to deserialize straight into objects.
-
-<a id="lesson-8"></a>
-### 🛠️ Lesson 8 – Tools / Function Calling / ReAct Loop
-Tool calling is split across several sub-projects, each one adding capability:
-
-- **`Lesson_8_Tools`** – first tools: `DateTimeTools`, a manual **ReAct loop** (`AgentStep.cs`). Three progressive scenarios (`Tools1/2/3`) for both GPT and Gemini.
-- **`Lesson_8_Tools2`** – adds **Tavily web search** (`TavilySearch.cs`) as a real tool.
-- **`Lesson_8_Tools3`** – adds **SQL tools** (`SQLTools.cs`) querying the `AI_Programming.mdf` database, plus *thinking* variants (`Tools_GPT_Thinking`, `Tools_Gemini_Thinking`) that expose the model's reasoning steps.
-- **`Lesson_8_Tools4`** – **server-side / built-in tools** hosted by the provider (`GPT_server_tools.cs`, `Gemini_server_tools.cs`) instead of the client orchestrating the loop.
-- **`Lesson_8_Tools5`** – consolidated end-state with DateTime + Tavily + SQL tools and the thinking-mode models. Also enables a **server-side Python tool** — OpenAI's **Code Interpreter** and Gemini's **Code Execution** — letting the model run Python on the provider's sandbox for math, data crunching, and file analysis. Any **plots / charts** the Python code produces are downloaded from the sandbox and saved locally to the `plots/` folder so you can open them straight from the project.
-
-<a id="lesson-9"></a>
-### 🎨 Lesson 9 – Images & Voice
-Multimodal generation.
-
-- **`Lesson_9_images_Voice`** – first pass:
-  - `OpenAI_Img.cs` – `gpt-image` image generation
-  - Claude can prepare narration before Gemini TTS renders the WAV file.
-  - `Google_img.cs` / `Google_Voice.cs` – equivalents on Gemini
-- **`Lesson_9_images_Voice_2`** – refined version focused on **image create & edit** workflows, split into separate files:
-  - `GPT_Create_Image.cs`, `GPT_Edit_Image.cs`
-  - `Gemini_Create_Image.cs`, `Gemini_Edit_Image.cs`, `Gemini_Images.cs`
-  - `OpenAI_Tools.cs` – generic wrapper that saves images when produced.
-
-<a id="lesson-10"></a>
-### 🧮 Lesson 10 – Embeddings (`Lesson_10_Embedding`)
-Generating **text embeddings** with `OpenAI_Embeddings.cs`, computing cosine similarity, and exploring how semantically similar texts cluster in vector space.
-
-<a id="lesson-11"></a>
-### 📚 Lesson 11 – RAG
-**Retrieval-Augmented Generation** over PDF documents.
-
-- **`Lesson_11_RAG`** – client-side RAG:
-  - `PdfLoader.cs` – chunk PDFs with UglyToad.PdfPig
-  - `OpenAI_Embeddings.cs` – embed chunks
-  - `PineconeClient.cs` – upsert & query a Pinecone index
-  - `RagChat.cs` + `OpenAI_Tools.cs` – chat loop that retrieves top-k chunks and feeds them to the model
-- **`Lesson_11_RAG_srv`** – server-side RAG using the **OpenAI file-search / vector store** feature: the PDF is uploaded, a vector store is created, and retrieval happens on OpenAI's side — no Pinecone needed.
-
-<a id="lesson-12"></a>
-### 🌐 Lesson 12 – Razor Pages UI (`Lesson_12_Razor_Pages`)
-Wraps the previous concepts in an **ASP.NET Core Razor Pages** web app with session state (`AddSession`, `UseSession`) so the chat history survives across requests.
-
-Razor pages use GPT Responses or Claude Messages for conversation, summarization and document answers.
-
-<a id="winforms"></a>
-### 🖥️ WinForm Projects
-Desktop front-ends that reuse the same SDK wrappers from the lessons:
-
-- **`WinForm_1`** – basic chat form with GPT Responses or Claude
-- **`WinForm_2`** – Gemini or Claude chat UI
-- **`WinForm_3`** – streaming with GPT Responses, Claude or Gemini
-- **`WinForm_4`** – Gemini or Claude chat UI
-
----
-
-<a id="license"></a>
-## 📄 License
-
-Educational material by **Gilad Markman**. Use it, learn from it, break it, fix it. 🎓
-
+The Windows Forms examples reuse the same chat clients. [WinForm_1](WinForm_1/Form1.cs) uses GPT or Claude. [WinForm_2](WinForm_2/Form1.cs), [WinForm_4](WinForm_4/Form1.cs) and [WinForm_5](WinForm_5/Form1.cs) use Gemini or Claude. [WinForm_3](WinForm_3/Form1.cs) has a provider selector and streams the answer from GPT, Claude or Gemini.
