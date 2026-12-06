@@ -3,18 +3,20 @@ using Google.GenAI.Types;
 
 public class Gemini_SDK
 {
-    private readonly Client GeminiModel;
-    private readonly string Model;
+    private readonly Client client;
+    private readonly string model;
     private readonly List<Content> history = new();
     private readonly string? SystemPrompt;
     private readonly GenerateContentConfig config;
 
     public Gemini_SDK(string model, string? systemPrompt = null)
     {
-        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
-        Model = model;
+        // Create the client once and reuse it for each question.
+        client = new Client(apiKey: ModelSettings.GeminiKey);
+        this.model = model;
         SystemPrompt = systemPrompt;
 
+        // Set the options for this conversation.
         config = new GenerateContentConfig
         {
             Temperature = 0.7f, // Creativity (higher = more random). The 'f' suffix makes this a float literal (single-precision)
@@ -35,12 +37,12 @@ public class Gemini_SDK
         }
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(new Content {Role = "user",Parts = [new Part { Text = userMessage }]});
+        history.Add(new Content {Role = "user",Parts = [new Part { Text = question }]});
 
-        var response = await GeminiModel.Models.GenerateContentAsync(
-            model: Model, contents: history, config: config
+        var response = await client.Models.GenerateContentAsync(
+            model: model, contents: history, config: config
         );
         var text = response.Candidates[0].Content.Parts[0].Text;
         history.Add(new Content {Role = "model", Parts = [new Part { Text = text }]});

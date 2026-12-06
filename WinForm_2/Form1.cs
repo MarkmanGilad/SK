@@ -1,13 +1,13 @@
-using CourseAI;
+using Microsoft.Extensions.AI;
 namespace WinForm_2
 {
     public partial class Form1 : Form
     {
         private readonly FormConversation chat;
-        public Form1(CourseProvider provider)
+        public Form1(IChatClient client, string modelName)
         {
             InitializeComponent();
-            chat = new FormConversation(provider);
+            chat = new FormConversation(client, modelName);
             FormClosed += (_, _) => chat.Dispose();
             txtInput.KeyDown += TxtInput_KeyDown;
         }

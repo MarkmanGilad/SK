@@ -3,31 +3,34 @@ using OpenAI.Responses;
 
 public class OpenAI_SDK_Response
 {
-    private readonly ResponsesClient GPTModel; 
-    private readonly List<ResponseItem> history = new();
+    private readonly ResponsesClient client;
     private readonly string model;
+    private readonly List<ResponseItem> history = new();
 
     public OpenAI_SDK_Response(string model, string? systemPrompt = null)
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
-        GPTModel = new ResponsesClient(OpenAIKey);
+        // Create the client once and reuse it for each question.
+        client = new ResponsesClient(ModelSettings.OpenAIKey);
         this.model = model;
 
+        // Give the model an instruction for the whole conversation.
         if (!string.IsNullOrEmpty(systemPrompt))
         {
             history.Add(ResponseItem.CreateSystemMessageItem(systemPrompt));
         }
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(ResponseItem.CreateUserMessageItem(userMessage));
-        
-        ResponseResult response = await GPTModel.CreateResponseAsync(model, history);
+        // Save the new question before sending the conversation.
+        history.Add(ResponseItem.CreateUserMessageItem(question));
 
-        history.Add(ResponseItem.CreateAssistantMessageItem(response.GetOutputText()));
+        // Send the questions and replies in their original order.
+        ResponseResult answer = await client.CreateResponseAsync(model, history);
+        var text = answer.GetOutputText();
 
-        return response.GetOutputText();
+        // Keep the reply so it is available with the next question.
+        history.Add(ResponseItem.CreateAssistantMessageItem(text));
+        return text;
     }
 }
-

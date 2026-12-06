@@ -4,7 +4,7 @@
 
 1. Check out `Hishtalmot2027` and open [SK.sln](SK.sln) in Visual Studio 2026 with the .NET 10 SDK.
 2. The default token example runs locally. Before the first API call, copy [.env_example](.env_example) to `.env` beside the solution or use your existing file. Set the key for the provider you want to run: `OPENAI_API_KEY` for GPT, `GOOGLE_API_KEY` for Gemini or `ANTHROPIC_API_KEY` for Claude.
-3. Set **Lesson_1_1_Tokens** as the startup project. Open its `Program.cs`, leave one example call active and comment out the others with `//`. Press **F5**. Repeat the same steps for each lesson in order.
+3. Set **Lesson_1_1_Tokens** as the startup project. Open its `Program.cs`, leave one example call active and comment out the others with `//`. Press **F5**. Repeat the same steps for each lesson in order. Each project contains its own version of the C# classes at that point in the tutorial. To run a single project on its own, open its `.csproj` and place your `.env` beside it or in a parent folder.
 
 ## Lesson 1.1 · See how text becomes tokens
 
@@ -28,7 +28,7 @@ await GptExample.Run();
 
 ## Lesson 3 · Give the conversation a history
 
-Repeat the name experiment. This time the application keeps the user’s messages and the model’s replies and includes them in the next request. A second example lets the provider store the conversation and sends the previous response, interaction or message ID with the next question. [Lesson 3 code](Lesson_3_History/Program.cs)
+Repeat the name experiment. This time the application keeps the user’s messages and the model’s replies and includes them in the next request. A second example lets the provider store the conversation and sends the previous response, interaction or message ID with the next question. [Lesson 3 code](Lesson_3_History/Program.cs) · [GPT before history](Lesson_2_StateLess/OpenAI_SDK_Response.cs) · [GPT with history](Lesson_3_History/OpenAI_SDK_Response.cs)
 
 ## Lesson 4 · Set the assistant’s instructions
 
@@ -50,9 +50,9 @@ Ask for countries and their populations, first as ordinary text, then as JSON de
 
 **Call a C# method.** Ask for the current time. The model requests a tool, the application runs its own clock method and the result goes back to the model for the answer. The same project includes one-action and multiple-action JSON examples so you can follow the steps before using native function calling. [Date and time](Lesson_8_Tools/Program.cs)
 
-**Search from the application.** The agent can now request a web search. The C# method calls Tavily with `TAVILY_API_KEY` and returns the search results through the same tool-calling flow. [Web search](Lesson_8_Tools2/Program.cs)
+**Search from the application.** The agent keeps its date and time methods and gains a web search method. The C# method calls Tavily with `TAVILY_API_KEY` and returns the search results through the same tool-calling flow. [Web search](Lesson_8_Tools2/Program.cs)
 
-**Query application data.** Ask a question about the course database. The agent can inspect the schema and request a SQL operation, while C# runs the operation against SQL Server LocalDB. This example needs the course database and the connection in the SQL tool. [Database example](Lesson_8_Tools3/Program.cs) · [SQL tool](Lesson_8_Tools3/SQLTools.cs)
+**Query application data.** Ask a question about the course database. The agent can inspect the schema and request a SQL operation, while C# runs the operation against SQL Server LocalDB. The SQL tool looks for `AI_Programming.mdf` beside the project or in the solution folder. A standalone copy needs the database files and the LocalDB instance configured in the tool. [Database example](Lesson_8_Tools3/Program.cs) · [SQL tool](Lesson_8_Tools3/SQLTools.cs)
 
 **Use a provider-hosted tool.** Enable the selected provider’s built-in web search and ask about a recent event. The model provider runs the search and returns the answer in the same request. [Hosted search](Lesson_8_Tools4/Program.cs)
 
@@ -64,7 +64,7 @@ Ask for countries and their populations, first as ordinary text, then as JSON de
 
 ## Lesson 9 · Work with images and speech
 
-Start with an image prompt. Each version saves the image in `Images` and prints its location. The Gemini example uses the file extension that matches the returned image format. In the GPT example the Responses image tool returns the image bytes directly via `ImageResultBytes`. The editing example also takes an existing image as input. [Save an image](Lesson_9_Simple_Image/Program.cs) · [GPT image helper](CourseAI/ResponsesMedia.cs) · [Create or edit](Lesson_9_images_Voice_2/Program.cs)
+Start with an image prompt. Each version saves the image in `Images` and prints its location. The Gemini example uses the file extension that matches the returned image format. In the GPT example the Responses image tool returns the image bytes directly via `ImageResultBytes`. The editing example also takes an existing image as input. [Save an image](Lesson_9_Simple_Image/Program.cs) · [GPT image request and file save](Lesson_9_Simple_Image/GptImage.cs) · [Create or edit](Lesson_9_images_Voice_2/Program.cs)
 
 The speech example turns text into a WAV file with Gemini text-to-speech. Selecting GPT or Claude for narration adds a step in which that model prepares the text, so those versions need its key as well as the Google key. [Images and speech](Lesson_9_images_Voice/Program.cs)
 

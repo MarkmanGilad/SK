@@ -1,4 +1,3 @@
-using CourseAI;
 using System.Net.Http.Json;
 using System.Text;
 
@@ -6,11 +5,13 @@ internal static class Gemini_Http
 {
     public static async Task<string> Call(string question)
     {
+        // The API key identifies the account making the request.
         using var client = new HttpClient();
-        client.DefaultRequestHeaders.Add("x-goog-api-key", CourseModels.GeminiKey);
-        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{CourseModels.Gemini}:generateContent";
+        client.DefaultRequestHeaders.Add("x-goog-api-key", ModelSettings.GeminiKey);
+        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{ModelSettings.Gemini}:generateContent";
         var request = new { contents = new[] { new { parts = new[] { new { text = question } } } } };
 
+        // Send the question as JSON, then read the text from the response.
         using var response = await client.PostAsJsonAsync(url, request);
         response.EnsureSuccessStatusCode();
         var answer = await response.Content.ReadFromJsonAsync<Answer>();

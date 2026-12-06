@@ -1,10 +1,8 @@
-using CourseAI;
-
 internal static class GptExample
 {
     public static async Task Run()
     {
-        var chat = new OpenAI_SDK_Response(CourseModels.Gpt);
+        var chat = new OpenAI_SDK_Response(ModelSettings.Gpt);
         while (true)
         {
             Console.Write("You >> ");

@@ -30,7 +30,7 @@ public class Tools2_Claude
             }
             """;
 
-        var chat = new CourseAI.ClaudeChat(systemPrompt);
+        var chat = new ClaudeChat(systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var tools = new DateTimeTools();
 

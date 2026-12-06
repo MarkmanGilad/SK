@@ -34,7 +34,7 @@ public class RagChat
             functionDescription: "Search the Pinecone vector database and return relevant document chunks");
 
         _openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { pineconeTool });
     }

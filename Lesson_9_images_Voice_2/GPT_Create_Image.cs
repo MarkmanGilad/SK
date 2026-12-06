@@ -14,10 +14,10 @@ public class GPT_Create_Image
                 After creating an image, always return a short text describing what you created.
                 """;
 
-        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: ModelSettings.Image);
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { imageGenerationTool });
 

@@ -12,6 +12,7 @@ public class Tools4_Gemini
                 """;
 
         var tools = new DateTimeTools();
+        // Keep the clock tools and add a web search tool.
         var tavily = new TavilySearch();
 
         var noParamsSchema = new Schema { Type = Google.GenAI.Types.Type.Object };
@@ -52,7 +53,7 @@ public class Tools4_Gemini
         };
 
         var gemini = new Gemini_Tools(
-            model: CourseAI.CourseModels.Gemini,
+            model: ModelSettings.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { tool });
 

@@ -17,7 +17,7 @@ public class GPT_server_tools
         var webSearchTool = ResponseTool.CreateWebSearchTool();
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { webSearchTool });
 

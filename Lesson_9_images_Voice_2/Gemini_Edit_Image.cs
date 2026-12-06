@@ -19,6 +19,7 @@ public class Gemini_Edit_Image
             model: "gemini-3.1-flash-image",
             systemPrompt: systemPrompt);
 
+        // Editing starts with the source image as well as the prompt.
         Console.Write("Image file name (soccer.png): ");
         var fileName = Console.ReadLine();
         var filePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Img", fileName));

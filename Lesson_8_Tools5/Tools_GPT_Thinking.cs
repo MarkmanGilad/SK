@@ -1,4 +1,3 @@
-
 #pragma warning disable OPENAI001
 using OpenAI.Responses;
 using System.Text.Json;
@@ -33,7 +32,7 @@ public class Tools_GPT_Thinking
         var toolsList = CreateTools();
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: toolsList);
 
@@ -142,7 +141,7 @@ public class Tools_GPT_Thinking
     private static async Task SaveFiles(ResponseResult response)
     {
         var folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Plots"));
-        var client = new OpenAI.OpenAIClient(CourseAI.CourseModels.OpenAIKey).GetContainerClient();
+        var client = new OpenAI.OpenAIClient(ModelSettings.OpenAIKey).GetContainerClient();
 
         async Task Save(string name, BinaryData bytes)
         {
@@ -155,7 +154,7 @@ public class Tools_GPT_Thinking
             if (image.ImageResultBytes is not null) await Save("image.png", image.ImageResultBytes);
 
         var savedFiles = new HashSet<string>();
-        foreach (var file in CourseAI.ResponsesMedia.GetFiles(response))
+        foreach (var file in ResponsesMedia.GetFiles(response))
         {
             if (!savedFiles.Add(file.FileId)) continue;
             var bytes = await client.DownloadContainerFileAsync(file.ContainerId, file.FileId);
@@ -242,7 +241,7 @@ public class Tools_GPT_Thinking
                 CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration(
                     Array.Empty<string>())));
 
-        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: ModelSettings.Image);
 
         var webSearchTool = ResponseTool.CreateWebSearchTool();
 

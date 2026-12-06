@@ -17,6 +17,7 @@ public class Tools_Gemini_Thinking
 
         var tools = new DateTimeTools();
         var tavily = new TavilySearch();
+        // Add the course database to the clock and web search tools.
         var sqlTools = new SQLTools();
 
         var noParamsSchema = new Schema { Type = Google.GenAI.Types.Type.Object };
@@ -89,7 +90,7 @@ public class Tools_Gemini_Thinking
         };
 
         var gemini = new Gemini_Tools(
-            model: CourseAI.CourseModels.Gemini,
+            model: ModelSettings.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { tool });
 

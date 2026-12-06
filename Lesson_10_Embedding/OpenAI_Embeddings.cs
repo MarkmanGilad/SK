@@ -9,7 +9,7 @@ public class OpenAI_Embeddings
     public OpenAI_Embeddings()
     {
         Env.NoClobber().TraversePath().Load();
-        string openAiKey = CourseAI.CourseModels.OpenAIKey!;
+        string openAiKey = ModelSettings.OpenAIKey!;
 
         _embeddingClient = new EmbeddingClient(_embeddingModel, openAiKey);
     }

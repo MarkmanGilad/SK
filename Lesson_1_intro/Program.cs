@@ -1,5 +1,6 @@
 const string question = "Why is the sky blue? Answer in one sentence.";
 
+// Choose one call. Each example sends the same question.
 // Use the SDK
 Console.WriteLine(await OpenAI_SDK_Response.Call(question));
 // Console.WriteLine(await Gemini_SDK.Call(question));

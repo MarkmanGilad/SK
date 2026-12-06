@@ -1,5 +1,3 @@
-
-
 public class Tools1_Gemini
 {
     public async Task Run()
@@ -33,7 +31,7 @@ public class Tools1_Gemini
         };
 
         var tools = new DateTimeTools();
-        var gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini, systemPrompt);
+        var gemini = new Gemini_SDK(ModelSettings.Gemini, systemPrompt);
         var jsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         
         Console.Write("Ask your question: ");

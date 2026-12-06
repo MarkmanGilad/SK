@@ -1,5 +1,3 @@
-using CourseAI;
-
 internal static class GeminiMedia
 {
     public static async Task Image(string prompt)

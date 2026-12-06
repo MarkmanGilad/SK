@@ -11,15 +11,10 @@
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
     <PackageReference Include="Google.GenAI" Version="2.3.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="../CourseAI/GptProvider.cs" Link="Providers/GptProvider.cs" />
-    <None Include="../CourseAI/GeminiProvider.cs" Link="Providers/GeminiProvider.cs" />
-    <None Include="../CourseAI/ClaudeProvider.cs" Link="Providers/ClaudeProvider.cs" />
+    <PackageReference Include="Anthropic" Version="13.17.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />
+    <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
   </ItemGroup>
 
 </Project>

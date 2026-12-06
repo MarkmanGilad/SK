@@ -12,7 +12,7 @@ public class Google_Voice
     {
         Env.NoClobber().TraversePath().Load();
 
-        var apiKey = CourseAI.CourseModels.GeminiKey;
+        var apiKey = ModelSettings.GeminiKey;
         _client = new Client(apiKey: apiKey);
         _audioFolder = outputFolder ?? Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Audio");
         Model = model;

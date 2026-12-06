@@ -1,5 +1,3 @@
-using CourseAI;
-
 internal static class ClaudePlot
 {
     public static async Task Save(string prompt)

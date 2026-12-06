@@ -9,7 +9,7 @@ public class OpenAI_SDK_Response
 
     public OpenAI_SDK_Response(string model)
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
+        var OpenAIKey = ModelSettings.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         this.model = model;
     }

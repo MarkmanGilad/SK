@@ -48,7 +48,7 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 // Load API key from .env file
                 Env.NoClobber().TraversePath().Load();
-                var openAiKey = CourseAI.CourseModels.OpenAIKey;
+                var openAiKey = ModelSettings.OpenAIKey;
                 
                 if (string.IsNullOrEmpty(openAiKey))
                 {
@@ -114,7 +114,7 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 // Load API key from .env file
                 Env.NoClobber().TraversePath().Load();
-                var openAiKey = CourseAI.CourseModels.OpenAIKey;
+                var openAiKey = ModelSettings.OpenAIKey;
                 
                 if (string.IsNullOrEmpty(openAiKey))
                 {
@@ -148,7 +148,7 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 // Load API key from .env file
                 Env.NoClobber().TraversePath().Load();
-                var openAiKey = CourseAI.CourseModels.OpenAIKey;
+                var openAiKey = ModelSettings.OpenAIKey;
                 
                 if (!string.IsNullOrEmpty(openAiKey))
                 {

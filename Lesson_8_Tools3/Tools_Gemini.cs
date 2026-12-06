@@ -89,7 +89,7 @@ public class Tools_Gemini
         };
 
         var gemini = new Gemini_Tools(
-            model: CourseAI.CourseModels.Gemini,
+            model: ModelSettings.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { tool });
 

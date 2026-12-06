@@ -20,7 +20,7 @@ public class OpenAI_Tools
         List<ResponseTool>? tools = null,
         string? schema = null)
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
+        var OpenAIKey = ModelSettings.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         FileModel = new OpenAIFileClient(OpenAIKey);
         VectorStoreModel = new VectorStoreClient(OpenAIKey);

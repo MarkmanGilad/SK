@@ -1,16 +1,12 @@
 using DotNetEnv;
 
-namespace CourseAI;
-
-public static class CourseModels
+internal static class ModelSettings
 {
-    static CourseModels() => Env.NoClobber().TraversePath().Load();
+    // Read .env from this folder or a parent folder, including the solution folder.
+    static ModelSettings() => Env.NoClobber().TraversePath().Load();
 
     public static string Claude => Environment.GetEnvironmentVariable("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5";
-    public static string Gpt => Environment.GetEnvironmentVariable("OPENAI_MODEL") ?? "gpt-5.4-mini";
-    public static string Image => Environment.GetEnvironmentVariable("OPENAI_IMAGE_MODEL") ?? "gpt-image-2.6-flare";
     public static string Gemini => Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.8-flash";
-    public static string OpenAIKey => Key("OPENAI_API_KEY", "OpenAIKey");
     public static string GeminiKey => Key("GOOGLE_API_KEY", "GEMINI_API_KEY", "GeminiAPIKey");
     public static string ClaudeKey => Key("ANTHROPIC_API_KEY");
 

@@ -22,7 +22,7 @@ public class RagChat
         }
 
         _openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: tools);
     }

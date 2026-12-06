@@ -1,12 +1,11 @@
-using CourseAI;
 using OpenAI.Responses;
 
 internal static class GptMcp
 {
     public static async Task Ask(Uri server, string tool, string question)
     {
-        var client = new ResponsesClient(CourseModels.OpenAIKey);
-        var request = new CreateResponseOptions { Model = CourseModels.Gpt };
+        var client = new ResponsesClient(ModelSettings.OpenAIKey);
+        var request = new CreateResponseOptions { Model = ModelSettings.Gpt };
         request.Instructions = "Search the supplied documentation and include the source link.";
         request.InputItems.Add(ResponseItem.CreateUserMessageItem(question));
         request.Tools.Add(ResponseTool.CreateMcpTool("docs", server,

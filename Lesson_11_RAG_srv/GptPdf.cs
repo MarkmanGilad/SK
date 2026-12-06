@@ -1,12 +1,10 @@
-using CourseAI;
-
 internal static class GptPdf
 {
     public static async Task Run(string path)
     {
         Console.WriteLine("Uploading PDF...");
 
-        var openAI = new OpenAI_Tools(CourseAI.CourseModels.Gpt);
+        var openAI = new OpenAI_Tools(ModelSettings.Gpt);
         string fileId = await openAI.UploadFile(path);
         string? vectorStoreId = null;
         try

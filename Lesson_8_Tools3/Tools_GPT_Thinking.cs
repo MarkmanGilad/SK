@@ -18,6 +18,7 @@ public class Tools_GPT_Thinking
 
         var tools = new DateTimeTools();
         var tavily = new TavilySearch();
+        // Add the course database to the clock and web search tools.
         var sqlTools = new SQLTools();
 
         var noParamsSchema = BinaryData.FromString("""
@@ -87,7 +88,7 @@ public class Tools_GPT_Thinking
             functionDescription: "Run INSERT, UPDATE, or DELETE on the SQL database and return the number of affected rows");
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool>
             {

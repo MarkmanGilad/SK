@@ -1,16 +1,18 @@
 using Anthropic;
 using Anthropic.Models.Messages;
-using CourseAI;
 using System.Text;
 
 internal static class Claude_SDK
 {
     public static async Task<string> Call(string question)
     {
-        var client = new AnthropicClient { ApiKey = CourseModels.ClaudeKey };
+        // Create the SDK client with this provider's API key.
+        var client = new AnthropicClient { ApiKey = ModelSettings.ClaudeKey };
+
+        // Send one question to the model.
         var answer = await client.Messages.Create(new MessageCreateParams
         {
-            Model = CourseModels.Claude,
+            Model = ModelSettings.Claude,
             MaxTokens = 1024,
             Messages = [new UserMessageParam { Content = question }]
         });

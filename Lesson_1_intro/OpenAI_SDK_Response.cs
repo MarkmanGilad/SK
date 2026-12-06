@@ -1,13 +1,15 @@
 #pragma warning disable OPENAI001
 using OpenAI.Responses;
-using CourseAI;
 
 internal static class OpenAI_SDK_Response
 {
     public static async Task<string> Call(string question)
     {
-        var client = new ResponsesClient(CourseModels.OpenAIKey);
-        var answer = await client.CreateResponseAsync(CourseModels.Gpt, question);
+        // Create the SDK client with this provider's API key.
+        var client = new ResponsesClient(ModelSettings.OpenAIKey);
+
+        // Send one question to the model.
+        var answer = await client.CreateResponseAsync(ModelSettings.Gpt, question);
         return answer.Value.GetOutputText();
     }
 }

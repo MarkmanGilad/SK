@@ -19,7 +19,7 @@ public class Gemini_Images
         List<Tool>? tools = null,
         string imageFolderName = "Img")
     {
-        var geminiKey = CourseAI.CourseModels.GeminiKey;
+        var geminiKey = ModelSettings.GeminiKey;
         GeminiModel = new Client(apiKey: geminiKey);
         FileModel = GeminiModel.Files;
         this.model = model;

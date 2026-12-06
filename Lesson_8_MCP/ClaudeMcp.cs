@@ -1,15 +1,14 @@
 using Anthropic;
 using Anthropic.Models.Beta.Messages;
-using CourseAI;
 
 internal static class ClaudeMcp
 {
     public static async Task Ask(Uri server, string tool, string question)
     {
-        var client = new AnthropicClient { ApiKey = CourseModels.ClaudeKey };
+        var client = new AnthropicClient { ApiKey = ModelSettings.ClaudeKey };
         var response = await client.Beta.Messages.Create(new MessageCreateParams
         {
-            Model = CourseModels.Claude,
+            Model = ModelSettings.Claude,
             MaxTokens = 1500,
             Betas = ["mcp-client-2025-11-20"],
             System = "Search the supplied documentation. Answer in the user's language and include the source link.",

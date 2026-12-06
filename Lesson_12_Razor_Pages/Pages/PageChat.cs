@@ -1,6 +1,5 @@
 #pragma warning disable OPENAI001
 using Anthropic;
-using CourseAI;
 using Microsoft.Extensions.AI;
 using Microsoft.SemanticKernel.ChatCompletion;
 using OpenAI;

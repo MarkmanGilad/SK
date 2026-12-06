@@ -12,7 +12,7 @@ public class Gemini_Tools
 
     public Gemini_Tools(string model, string? systemPrompt = null, List<Tool>? tools = null)
     {
-        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
+        GeminiModel = new Client(apiKey: ModelSettings.GeminiKey);
         Model = model;
         this.systemPrompt = systemPrompt;
         this.tools = tools;

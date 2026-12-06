@@ -15,7 +15,4 @@
     <PackageReference Include="OpenAI" Version="2.15.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
-  </ItemGroup>
 </Project>

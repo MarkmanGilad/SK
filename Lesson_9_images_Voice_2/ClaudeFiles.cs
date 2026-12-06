@@ -2,14 +2,12 @@ using Anthropic;
 using Anthropic.Core;
 using Anthropic.Models.Beta.Messages;
 
-namespace CourseAI;
-
 // The model runs Python on Anthropic's server. The C# application only uploads and downloads files.
 public static class ClaudeFiles
 {
     public static async Task<byte[]> DrawPng(string prompt, string? sourcePath = null)
     {
-        var client = new AnthropicClient { ApiKey = CourseModels.ClaudeKey };
+        var client = new AnthropicClient { ApiKey = ModelSettings.ClaudeKey };
         var input = new List<BetaContentBlockParam>();
         string? sourceId = null;
         try
@@ -31,13 +29,14 @@ public static class ClaudeFiles
             for (int step = 0; step < 5; step++)
             {
                 var reply = await client.Beta.Messages.Create(new MessageCreateParams {
-                    Model = CourseModels.Claude,
+                    Model = ModelSettings.Claude,
                     MaxTokens = 4096,
                     Messages = conversation,
                     Tools = [new BetaCodeExecutionTool20250825()],
                     Container = container is null ? null : new Container(container),
                     Betas = ["files-api-2025-04-14"]
                 });
+                // The execution result contains file IDs. Download the file and check its PNG signature.
                 foreach (var part in reply.Content)
                 {
                     if (part.Value is not BetaBashCodeExecutionToolResultBlock tool ||
@@ -49,6 +48,7 @@ public static class ClaudeFiles
                         if (bytes.AsSpan().StartsWith(new byte[] {137, 80, 78, 71, 13, 10, 26, 10})) return bytes;
                     }
                 }
+                // Claude can pause a long-running tool. Resume it in the same container.
                 if (reply.StopReason != BetaStopReason.PauseTurn) break;
                 conversation.Add(new BetaAssistantMessageParam {
                     Content = reply.Content.Select(block => new BetaContentBlockParam(block.Json)).ToList()

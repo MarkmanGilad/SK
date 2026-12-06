@@ -14,13 +14,14 @@ public class GPT_Edit_Image
             After editing an image, always return a short text explaining what you changed.
             """;
 
-        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: ModelSettings.Image);
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { imageGenerationTool });
         
+        // Editing starts with the source image as well as the prompt.
         Console.WriteLine("Enter file to edit from folder Img/:(robot_tennis_2.png): ");
         var fileName = Console.ReadLine();
         var filePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Img", fileName));

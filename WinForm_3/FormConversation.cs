@@ -1,23 +1,11 @@
 using Microsoft.Extensions.AI;
 
-namespace CourseAI;
-
-public sealed class FormConversation(CourseProvider provider) : IDisposable
+public sealed class FormConversation(IChatClient chat, string modelName) : IDisposable
 {
-    private readonly IChatClient chat = provider.CreateChat();
     private readonly List<ChatMessage> history = new();
-    public string Name => provider.Name;
+    public string Name => modelName;
     public void Clear() => history.Clear();
     public void Dispose() => chat.Dispose();
-
-    public async Task<string> Ask(string question)
-    {
-        var user = new ChatMessage(ChatRole.User, question);
-        var reply = await chat.GetResponseAsync([.. history, user]);
-        history.Add(user);
-        history.AddMessages(reply);
-        return reply.Text;
-    }
 
     public async IAsyncEnumerable<string> Stream(string question, string instructions)
     {

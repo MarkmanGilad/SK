@@ -17,9 +17,8 @@
   <ItemGroup>
     <Folder Include="Img\" />
     <Folder Include="Audio\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
+    <PackageReference Include="Anthropic" Version="13.17.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
   </ItemGroup>
 </Project>

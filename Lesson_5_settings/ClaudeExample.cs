@@ -1,13 +1,12 @@
 using Anthropic;
 using Microsoft.Extensions.AI;
-using CourseAI;
 
 internal static class ClaudeExample
 {
     public static async Task Run(string systemPrompt)
     {
-        var client = new AnthropicClient { ApiKey = CourseModels.ClaudeKey };
-        var chat = client.AsIChatClient(CourseModels.Claude);
+        var client = new AnthropicClient { ApiKey = ModelSettings.ClaudeKey };
+        var chat = client.AsIChatClient(ModelSettings.Claude);
         var history = new List<ChatMessage>();
         var options = new ChatOptions { Instructions = systemPrompt, MaxOutputTokens = 512 };
         while (true)

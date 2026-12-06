@@ -1,4 +1,3 @@
-using CourseAI;
 using Microsoft.Extensions.AI;
 
 internal static class GptRag

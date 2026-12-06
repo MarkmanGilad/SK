@@ -3,25 +3,27 @@ using Google.GenAI.Types;
 
 public class Gemini_SDK
 {
-    private readonly Client GeminiModel;
-    private readonly string Model;
+    private readonly Client client;
+    private readonly string model;
     private readonly List<Content> history = new();
 
     public Gemini_SDK(string model)
     {
-        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
-        Model = model;
+        // Create the client once and reuse it for each question.
+        client = new Client(apiKey: ModelSettings.GeminiKey);
+        this.model = model;
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(new Content { Role = "user", Parts = [new Part { Text = userMessage }] });
+        // Save the new question before sending the conversation.
+        history.Add(new Content { Role = "user", Parts = [new Part { Text = question }] });
 
-        var response = await GeminiModel.Models.GenerateContentAsync(
-            model: Model, contents: history);
+        // Send the questions and replies in their original order.
+        var answer = await client.Models.GenerateContentAsync(model, history);
+        var text = answer.Text ?? "";
 
-        var text = response.Candidates[0].Content.Parts[0].Text;
-
+        // Keep the reply so it is available with the next question.
         history.Add(new Content { Role = "model", Parts = [new Part { Text = text }] });
         return text;
     }

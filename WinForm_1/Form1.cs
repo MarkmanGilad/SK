@@ -1,4 +1,4 @@
-using CourseAI;
+using Microsoft.Extensions.AI;
 using DotNetEnv;
 
 namespace Lesson_13_WinForms
@@ -6,10 +6,10 @@ namespace Lesson_13_WinForms
     public partial class Form1 : Form
     {
         private readonly FormConversation chat;
-        public Form1(CourseProvider provider)
+        public Form1(IChatClient client, string modelName)
         {
             InitializeComponent();
-            chat = new FormConversation(provider);
+            chat = new FormConversation(client, modelName);
             FormClosed += (_, _) => chat.Dispose();
             InitializeChat();
         }

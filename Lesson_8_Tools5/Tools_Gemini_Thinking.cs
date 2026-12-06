@@ -26,7 +26,7 @@ public class Tools_Gemini_Thinking
         var toolsList = CreateTools();
 
         var gemini = new Gemini_Tools(
-            model: CourseAI.CourseModels.Gemini,
+            model: ModelSettings.Gemini,
             systemPrompt: systemPrompt,
             tools: toolsList);
 

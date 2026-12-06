@@ -5,6 +5,7 @@ var question = Console.ReadLine();
 if (string.IsNullOrWhiteSpace(question))
     question = "How do I stream a Responses API answer in C#?";
 
+// Choose one model to search the same documentation server.
 await GptMcp.Ask(server, toolName, question);
 // await GeminiMcp.Ask(server, toolName, question);
 // await ClaudeMcp.Ask(server, toolName, question);

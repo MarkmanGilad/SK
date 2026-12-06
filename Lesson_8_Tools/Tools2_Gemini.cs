@@ -34,7 +34,7 @@ public class Tools2_Gemini
             Required = new List<string> { "thought", "action", "input" }
         };
 
-        var gemini = new Gemini_SDK(model: CourseAI.CourseModels.Gemini, systemPrompt: systemPrompt);
+        var gemini = new Gemini_SDK(model: ModelSettings.Gemini, systemPrompt: systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var tools = new DateTimeTools();
 

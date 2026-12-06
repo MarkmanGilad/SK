@@ -4,15 +4,16 @@ using System.Text;
 
 public class OpenAI_SDK_Response
 {
-    private readonly ResponsesClient GPTModel; 
+    private readonly ResponsesClient client;
     private readonly List<ResponseItem> history = new();
     private readonly CreateResponseOptions config;
 
     public OpenAI_SDK_Response(string model, string? systemPrompt = null)
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
-        GPTModel = new ResponsesClient(OpenAIKey);
+        // Create the client once and reuse it for each question.
+        client = new ResponsesClient(ModelSettings.OpenAIKey);
 
+        // Set the options for this conversation.
         config = new CreateResponseOptions
         {
             Model = model,
@@ -40,9 +41,9 @@ public class OpenAI_SDK_Response
         }
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(ResponseItem.CreateUserMessageItem(userMessage));
+        history.Add(ResponseItem.CreateUserMessageItem(question));
 
         config.InputItems.Clear();
         foreach (var item in history)
@@ -50,7 +51,7 @@ public class OpenAI_SDK_Response
             config.InputItems.Add(item);
         }
 
-        ResponseResult response = await GPTModel.CreateResponseAsync(config);
+        ResponseResult response = await client.CreateResponseAsync(config);
 
         foreach (var item in response.OutputItems)
         {
@@ -60,9 +61,9 @@ public class OpenAI_SDK_Response
         return response.GetOutputText();
     }
 
-    public async IAsyncEnumerable<string> CallStream(string userMessage)
+    public async IAsyncEnumerable<string> CallStream(string question)
     {
-        history.Add(ResponseItem.CreateUserMessageItem(userMessage));
+        history.Add(ResponseItem.CreateUserMessageItem(question));
 
         config.InputItems.Clear();
         foreach (var item in history)
@@ -70,9 +71,10 @@ public class OpenAI_SDK_Response
             config.InputItems.Add(item);
         }
 
+        // Print each piece as it arrives, and keep the complete reply for the next turn.
         var sb = new StringBuilder();
         config.StreamingEnabled = true;
-        await foreach (var update in await GPTModel.CreateResponseStreamingAsync(config))
+        await foreach (var update in await client.CreateResponseStreamingAsync(config))
         {
             if (update is StreamingResponseOutputTextDeltaUpdate textDelta)
             {

@@ -1,7 +1,5 @@
 using Microsoft.Extensions.AI;
 
-namespace CourseAI;
-
 public abstract class CourseProvider
 {
     public abstract string Name { get; }

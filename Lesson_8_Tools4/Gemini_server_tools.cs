@@ -19,7 +19,7 @@ public class Gemini_server_tools
         };
 
         var gemini = new Gemini_Tools(
-            model: CourseAI.CourseModels.Gemini,
+            model: ModelSettings.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { googleSearchTool });
 

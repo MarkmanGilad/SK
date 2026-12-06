@@ -15,9 +15,7 @@
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.Chroma" Version="1.70.0-alpha" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
     <PackageReference Include="PdfPig" Version="0.1.13" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
+    <PackageReference Include="Anthropic" Version="13.17.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />
   </ItemGroup>
 </Project>

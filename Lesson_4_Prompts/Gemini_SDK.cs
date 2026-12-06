@@ -3,34 +3,35 @@ using Google.GenAI.Types;
 
 public class Gemini_SDK
 {
-    private readonly Client GeminiModel;
-    private readonly string Model;
+    private readonly Client client;
+    private readonly string model;
     private readonly List<Content> history = new();
-    private readonly string? SystemPrompt;
+    private readonly GenerateContentConfig options = new();
 
     public Gemini_SDK(string model, string? systemPrompt = null)
     {
-        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
-        Model = model;
-        SystemPrompt = systemPrompt;
+        // Create the client once and reuse it for each question.
+        client = new Client(apiKey: ModelSettings.GeminiKey);
+        this.model = model;
+
+        // Give the model an instruction for the whole conversation.
+        if (!string.IsNullOrEmpty(systemPrompt))
+        {
+            options.SystemInstruction = new Content { Parts = [new Part { Text = systemPrompt }] };
+        }
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(new Content {Role = "user",Parts = [new Part { Text = userMessage }]});
+        // Save the new question before sending the conversation.
+        history.Add(new Content { Role = "user", Parts = [new Part { Text = question }] });
 
-        var config = new GenerateContentConfig();
+        // Send the questions and replies in their original order.
+        var answer = await client.Models.GenerateContentAsync(model, history, options);
+        var text = answer.Text ?? "";
 
-        if (!string.IsNullOrEmpty(SystemPrompt))
-        {
-            config.SystemInstruction = new Content {Parts = [new Part { Text = SystemPrompt }] };
-        }
-
-        var response = await GeminiModel.Models.GenerateContentAsync(
-            model: Model, contents: history, config: config
-        );
-        var text = response.Candidates[0].Content.Parts[0].Text;
-        history.Add(new Content {Role = "model", Parts = [new Part { Text = text }]});
+        // Keep the reply so it is available with the next question.
+        history.Add(new Content { Role = "model", Parts = [new Part { Text = text }] });
         return text;
     }
 }

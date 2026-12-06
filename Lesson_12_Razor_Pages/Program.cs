@@ -1,4 +1,3 @@
-using CourseAI;
 using Lesson_12_Razor_Pages.Pages;
 
 PageChat.Provider = new GptProvider();

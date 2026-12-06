@@ -1,5 +1,3 @@
-using CourseAI;
-
 public class OpenAI_Img
 {
     public async Task<byte[]> GenerateImageAsync(string prompt, string fileName = "generated.png")

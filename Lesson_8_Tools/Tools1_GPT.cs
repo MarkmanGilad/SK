@@ -30,7 +30,7 @@ public class Tools1_GPT
             """;
 
         var tools = new DateTimeTools();
-        var chat = new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt);
+        var chat = new OpenAI_SDK_Response(model: ModelSettings.Gpt, systemPrompt: systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
         Console.Write("Ask your question: ");

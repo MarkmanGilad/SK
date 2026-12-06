@@ -1,10 +1,8 @@
-using CourseAI;
-
 internal static class GeminiExample
 {
     public static async Task Run()
     {
-        var chat = new Gemini_SDK(CourseModels.Gemini);
+        var chat = new Gemini_SDK(ModelSettings.Gemini);
         while (true)
         {
             Console.Write("You >> ");

@@ -1,4 +1,3 @@
-using CourseAI;
 using System.Net.Http.Json;
 using System.Text;
 
@@ -6,11 +5,13 @@ internal static class OpenAI_Http
 {
     public static async Task<string> Call(string question)
     {
+        // The API key identifies the account making the request.
         using var client = new HttpClient();
-        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {CourseModels.OpenAIKey}");
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {ModelSettings.OpenAIKey}");
         var url = "https://api.openai.com/v1/responses";
-        var request = new { model = CourseModels.Gpt, input = question };
+        var request = new { model = ModelSettings.Gpt, input = question };
 
+        // Send the question as JSON, then read the text from the response.
         using var response = await client.PostAsJsonAsync(url, request);
         response.EnsureSuccessStatusCode();
         var answer = await response.Content.ReadFromJsonAsync<Answer>();

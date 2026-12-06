@@ -18,7 +18,7 @@ public class OpenAI_Tools
         string? schema = null,
         string imageFolderName = "Img")
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
+        var OpenAIKey = ModelSettings.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         this.model = model;
         this.systemPrompt = systemPrompt;

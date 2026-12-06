@@ -8,7 +8,7 @@ public static class OpenAI_example
     public static async Task Run()
     {
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var chat = new OpenAI_SDK_Response(CourseAI.CourseModels.Gpt);
+        var chat = new OpenAI_SDK_Response(ModelSettings.Gpt);
         var userMessage = "List the 20 countries with the highest population and the population number.";
 
         #region A) No schema - plain text output

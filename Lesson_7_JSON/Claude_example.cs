@@ -5,7 +5,7 @@ public static class Claude_example
     public static async Task Run()
     {
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var chat = new CourseAI.ClaudeChat();
+        var chat = new ClaudeChat();
         var userMessage = "List the 20 countries with the highest population and the population number.";
 
         #region A) No schema - plain text output

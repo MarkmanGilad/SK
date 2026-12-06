@@ -14,6 +14,7 @@ public class Tools4_GPT
                 """;
 
         var tools = new DateTimeTools();
+        // Keep the clock tools and add a web search tool.
         var tavily = new TavilySearch();
 
         var noParamsSchema = BinaryData.FromString("""
@@ -55,7 +56,7 @@ public class Tools4_GPT
             functionDescription: "Search the web and return results for a query");
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { getDateTool, getTimeTool, tavilyTool });
 

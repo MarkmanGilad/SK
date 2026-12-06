@@ -9,7 +9,7 @@ public class Gemini_SDK
 
     public Gemini_SDK(string model)
     {
-        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
+        GeminiModel = new Client(apiKey: ModelSettings.GeminiKey);
         Model = model;
     }
 
@@ -18,7 +18,7 @@ public class Gemini_SDK
         history.Add(new Content { Role = "user", Parts = [new Part { Text = userMessage }] });
 
         var response = await this.GeminiModel.Models.GenerateContentAsync(
-            model: CourseAI.CourseModels.Gemini, contents: history);
+            model: ModelSettings.Gemini, contents: history);
 
         var text = response.Candidates[0].Content.Parts[0].Text;
 

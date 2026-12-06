@@ -31,7 +31,7 @@ public class Tools3_GPT
             functionDescription: "Get the current time");
 
         var openai = new OpenAI_Tools(
-            model: CourseAI.CourseModels.Gpt,
+            model: ModelSettings.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { getDateTool, getTimeTool });
 

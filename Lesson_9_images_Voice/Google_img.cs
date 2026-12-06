@@ -11,7 +11,7 @@ public class GoogleImg
     public GoogleImg(string model = "gemini-3.1-flash-image")
     {
         Env.NoClobber().TraversePath().Load();
-        var apiKey = CourseAI.CourseModels.GeminiKey;
+        var apiKey = ModelSettings.GeminiKey;
         _imageClient = new Client(apiKey: apiKey);
         _imgFolder = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Img");
         Model = model;

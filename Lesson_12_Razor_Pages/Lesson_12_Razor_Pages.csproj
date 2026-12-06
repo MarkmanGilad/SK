@@ -20,18 +20,10 @@
   <ItemGroup>
     <Folder Include="wwwroot\images\" />
     <Folder Include="wwwroot\audio\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
-    <Compile Include="..\Lesson_8_Tools2\TavilySearch.cs" Link="Tools/TavilySearch.cs" />
-    <Compile Include="..\Lesson_9_images_Voice\Google_Voice.cs" Link="Tools/Google_Voice.cs" />
-    <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="../CourseAI/GptProvider.cs" Link="Providers/GptProvider.cs" />
-    <None Include="../CourseAI/GeminiProvider.cs" Link="Providers/GeminiProvider.cs" />
-    <None Include="../CourseAI/ClaudeProvider.cs" Link="Providers/ClaudeProvider.cs" />
+
+    <PackageReference Include="Anthropic" Version="13.17.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />
   </ItemGroup>
 
 </Project>

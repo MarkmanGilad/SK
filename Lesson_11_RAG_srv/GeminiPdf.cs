@@ -1,4 +1,3 @@
-using CourseAI;
 using Google.GenAI;
 using Google.GenAI.Types;
 
@@ -7,7 +6,7 @@ internal static class GeminiPdf
     public static async Task Run(string path)
     {
         var pdf = await System.IO.File.ReadAllBytesAsync(path);
-        var client = new Client(apiKey: CourseModels.GeminiKey);
+        var client = new Client(apiKey: ModelSettings.GeminiKey);
         var history = new List<Content>();
         var document = Part.FromBytes(pdf, "application/pdf");
         var options = new GenerateContentConfig { SystemInstruction = new Content { Parts = [new Part {
@@ -22,7 +21,7 @@ internal static class GeminiPdf
             if (history.Count == 0) message.Parts.Add(document);
             message.Parts.Add(new Part { Text = question });
             history.Add(message);
-            var answer = await client.Models.GenerateContentAsync(CourseModels.Gemini, history, options);
+            var answer = await client.Models.GenerateContentAsync(ModelSettings.Gemini, history, options);
             history.Add(answer.Candidates[0].Content);
             Console.WriteLine(answer.Text);
         }

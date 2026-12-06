@@ -1,4 +1,3 @@
-using CourseAI;
 using System.Net.Http.Json;
 
 internal static class GeminiServerHistory
@@ -10,7 +9,7 @@ internal static class GeminiServerHistory
     public static async Task Run()
     {
         using var client = new HttpClient();
-        client.DefaultRequestHeaders.Add("x-goog-api-key", CourseModels.GeminiKey);
+        client.DefaultRequestHeaders.Add("x-goog-api-key", ModelSettings.GeminiKey);
         const string url = "https://generativelanguage.googleapis.com/v1beta/interactions";
         string? previousId = null;
         while (true)
@@ -19,7 +18,7 @@ internal static class GeminiServerHistory
             var question = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(question)) return;
 
-            var request = new Dictionary<string, string> { ["model"] = CourseModels.Gemini, ["input"] = question };
+            var request = new Dictionary<string, string> { ["model"] = ModelSettings.Gemini, ["input"] = question };
             if (previousId != null) request["previous_interaction_id"] = previousId;
 
             using var response = await client.PostAsJsonAsync(url, request);

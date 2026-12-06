@@ -1,5 +1,3 @@
-using CourseAI;
-
 internal static class Claude_Create_Image
 {
     public static async Task Run()

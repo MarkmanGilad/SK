@@ -8,10 +8,11 @@ public class SQLTools
 
     public SQLTools()
     {
-        var solutionRoot = Path.GetFullPath(
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-
-        var databasePath = Path.Combine(solutionRoot, "AI_Programming.mdf");
+        // Look beside the project first, then in the solution folder.
+        var projectFolder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+        var databasePath = Path.Combine(projectFolder, "AI_Programming.mdf");
+        if (!File.Exists(databasePath))
+            databasePath = Path.Combine(projectFolder, "..", "AI_Programming.mdf");
 
         conString = new SqlConnectionStringBuilder
         {

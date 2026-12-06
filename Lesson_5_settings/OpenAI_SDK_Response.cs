@@ -3,16 +3,17 @@ using OpenAI.Responses;
 
 public class OpenAI_SDK_Response
 {
-    private readonly ResponsesClient GPTModel; 
+    private readonly ResponsesClient client;
     private readonly List<ResponseItem> history = new();
     private readonly CreateResponseOptions config;
 
 
     public OpenAI_SDK_Response(string model, string? systemPrompt = null)
     {
-        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
-        GPTModel = new ResponsesClient(OpenAIKey);
+        // Create the client once and reuse it for each question.
+        client = new ResponsesClient(ModelSettings.OpenAIKey);
 
+        // Set the options for this conversation.
         config = new CreateResponseOptions
         {
             Model = model,
@@ -40,9 +41,9 @@ public class OpenAI_SDK_Response
         }
     }
 
-    public async Task<string> Call(string userMessage)
+    public async Task<string> Call(string question)
     {
-        history.Add(ResponseItem.CreateUserMessageItem(userMessage));
+        history.Add(ResponseItem.CreateUserMessageItem(question));
 
         config.InputItems.Clear();
         foreach (var item in history)
@@ -50,7 +51,7 @@ public class OpenAI_SDK_Response
             config.InputItems.Add(item);
         }
 
-        ResponseResult response = await GPTModel.CreateResponseAsync(config);
+        ResponseResult response = await client.CreateResponseAsync(config);
 
         foreach (var item in response.OutputItems)
         {

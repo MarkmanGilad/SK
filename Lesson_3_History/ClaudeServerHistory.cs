@@ -1,12 +1,11 @@
 using Anthropic;
 using Anthropic.Models.Beta.Messages;
-using CourseAI;
 
 internal static class ClaudeServerHistory
 {
     public static async Task Run()
     {
-        var client = new AnthropicClient { ApiKey = CourseModels.ClaudeKey };
+        var client = new AnthropicClient { ApiKey = ModelSettings.ClaudeKey };
         string? previousId = null;
         while (true)
         {
@@ -16,7 +15,7 @@ internal static class ClaudeServerHistory
 
             var reply = await client.Beta.Messages.Create(new MessageCreateParams
             {
-                Model = CourseModels.Claude,
+                Model = ModelSettings.Claude,
                 MaxTokens = 512,
                 Betas = ["message-threads-2026-08-12"],
                 Thread = previousId == null

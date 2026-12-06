@@ -5,6 +5,7 @@ using System.Text.Json;
 public class PineconeClient
 {
     private readonly HttpClient _httpClient = new();
+    // Use the same embedding model for stored passages and search questions.
     private readonly OpenAI_Embeddings _embeddings = new();
     private readonly string _pinecodeApiKey;
 
