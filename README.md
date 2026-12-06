@@ -1,75 +1,89 @@
-# AI Programming in C# · Hishtalmot2027
+# AI Programming in C#
 
-These console projects show how to add an agent to a C# application. First, the program sends a question to GPT, Claude or Gemini. Later, the agent can call a C# method in the application, search documentation through a remote MCP server, or return a file that the application saves. The same C# calls can be used in a student's server project.
+## Install and run
+
+1. Check out `Hishtalmot2027` and open [SK.sln](SK.sln) in Visual Studio 2026 with the .NET 10 SDK.
+2. The default token example runs locally. Before the first API call, copy [.env_example](.env_example) to `.env` beside the solution or use your existing file. Set the key for the provider you want to run: `OPENAI_API_KEY` for GPT, `GOOGLE_API_KEY` for Gemini or `ANTHROPIC_API_KEY` for Claude.
+3. Set **Lesson_1_1_Tokens** as the startup project. Open its `Program.cs`, leave one example call active and comment out the others with `//`. Press **F5**. Repeat the same steps for each lesson in order.
+
+## Lesson 1.1 · See how text becomes tokens
+
+Language models process tokens, which can represent a word, part of a word or punctuation. Run the sample sentence, then change `text` in `Program.cs` to try a sentence of your own. The OpenAI tokenizer runs locally and prints each piece, its numeric ID and the total count. Run the same text through the Gemini and Claude counters to compare totals. Their services require the selected provider’s key, and Claude’s count includes message formatting. [Token example](Lesson_1_1_Tokens/Program.cs)
+
+## Lesson 1.2 · Make your first API request
+
+Set **Lesson_1_2_First_API** as the startup project. Run the question “Why is the sky blue?” or change `question` in `Program.cs` before pressing F5. In the SDK version, follow the three steps in each provider’s file: create the client, send the question and read the answer. [Run the example](Lesson_1_intro/Program.cs) · [GPT SDK](Lesson_1_intro/OpenAI_SDK_Response.cs) · [Gemini SDK](Lesson_1_intro/Gemini_SDK.cs) · [Claude SDK](Lesson_1_intro/Claude_SDK.cs)
+
+Switch to one of the HTTP lines in the same `Program.cs` to send the same question directly with `HttpClient`. Compare the authentication header, JSON request and text returned by each provider. GPT uses Responses, Gemini uses GenerateContent and Claude uses Messages. [GPT HTTP](Lesson_1_intro/OpenAI_Http.cs) · [Gemini HTTP](Lesson_1_intro/Gemini_Http.cs) · [Claude HTTP](Lesson_1_intro/Claude_Http.cs)
+
+## Lesson 2 · Send independent requests
+
+Tell the model your name, then ask “What is my name?” The program sends only the latest message on each turn, so the second request contains no record of your introduction. To repeat the experiment with another model, switch the active line in `Program.cs`. [Lesson 2 code](Lesson_2_StateLess/Program.cs)
+
+```csharp
+await GptExample.Run();
+// await GeminiExample.Run();
+// await ClaudeExample.Run();
+```
+
+## Lesson 3 · Give the conversation a history
+
+Repeat the name experiment. This time the application keeps the user’s messages and the model’s replies and includes them in the next request. A second example lets the provider store the conversation and sends the previous response, interaction or message ID with the next question. [Lesson 3 code](Lesson_3_History/Program.cs)
+
+## Lesson 4 · Set the assistant’s instructions
+
+Enter a system prompt such as “Answer in one sentence,” then ask two different questions. The program applies the same instruction throughout the conversation. Change the instruction and rerun the example to see how it affects the replies. [Lesson 4 code](Lesson_4_Prompts/Program.cs)
+
+## Lesson 5 · Configure a model request
+
+Keep the question fixed and change a setting in the selected provider’s file. GPT demonstrates a limit on output tokens and a reasoning setting, Claude sets an output limit, and Gemini configures sampling and a stop sequence. Each example shows where those options enter the C# request. [Lesson 5 code](Lesson_5_settings/Program.cs)
+
+## Lesson 6 · Display a streaming answer
+
+Ask for a long answer and watch the console display it as it arrives. The C# program reads updates with `await foreach`, prints each piece of text and keeps the completed reply for the conversation. [Lesson 6 code](Lesson_6_streaming/Program.cs)
+
+## Lesson 7 · Read structured answers in C#
+
+Ask for countries and their populations, first as ordinary text, then as JSON described in the prompt. Finally, give the model a schema that specifies the fields and their types. The program deserializes the result into C# objects so the application can use the population as a number. [Lesson 7 code](Lesson_7_JSON/Program.cs)
+
+## Lesson 8 · Give an agent tools
+
+**Call a C# method.** Ask for the current time. The model requests a tool, the application runs its own clock method and the result goes back to the model for the answer. The same project includes one-action and multiple-action JSON examples so you can follow the steps before using native function calling. [Date and time](Lesson_8_Tools/Program.cs)
+
+**Search from the application.** The agent can now request a web search. The C# method calls Tavily with `TAVILY_API_KEY` and returns the search results through the same tool-calling flow. [Web search](Lesson_8_Tools2/Program.cs)
+
+**Query application data.** Ask a question about the course database. The agent can inspect the schema and request a SQL operation, while C# runs the operation against SQL Server LocalDB. This example needs the course database and the connection in the SQL tool. [Database example](Lesson_8_Tools3/Program.cs) · [SQL tool](Lesson_8_Tools3/SQLTools.cs)
+
+**Use a provider-hosted tool.** Enable the selected provider’s built-in web search and ask about a recent event. The model provider runs the search and returns the answer in the same request. [Hosted search](Lesson_8_Tools4/Program.cs)
+
+**Combine tools.** Give the agent access to local methods and hosted capabilities in one conversation. Follow which tool it requests for a database question or a calculation and how the returned information contributes to its answer. [Combined tools](Lesson_8_Tools5/Program.cs)
+
+**Connect an existing MCP server.** Press Enter to ask how to stream a Responses answer in C#. Each example gives its model the address of the public OpenAI Docs MCP server. The provider handles tool discovery and execution, so the C# program can print the tool call and the answer from one request. The documentation server is free to access and model usage follows the provider’s pricing. [MCP example](Lesson_8_MCP/Program.cs) · [GPT](Lesson_8_MCP/GptMcp.cs) · [Gemini](Lesson_8_MCP/GeminiMcp.cs) · [Claude](Lesson_8_MCP/ClaudeMcp.cs)
+
+**Save a Python chart.** The model runs Python on its provider’s server to plot four months of reading data. C# saves the resulting PNG in `Plots` and prints its path. The GPT example shows how to follow the file reference returned by Code Interpreter and download it with the SDK. [Python chart](Lesson_8_Python_Plot/Program.cs) · [GPT download](Lesson_8_Python_Plot/GptPlot.cs)
+
+## Lesson 9 · Work with images and speech
+
+Start with an image prompt. Each version saves the image in `Images` and prints its location. The Gemini example uses the file extension that matches the returned image format. In the GPT example the Responses image tool returns the image bytes directly via `ImageResultBytes`. The editing example also takes an existing image as input. [Save an image](Lesson_9_Simple_Image/Program.cs) · [GPT image helper](CourseAI/ResponsesMedia.cs) · [Create or edit](Lesson_9_images_Voice_2/Program.cs)
+
+The speech example turns text into a WAV file with Gemini text-to-speech. Selecting GPT or Claude for narration adds a step in which that model prepares the text, so those versions need its key as well as the Google key. [Images and speech](Lesson_9_images_Voice/Program.cs)
+
+## Lesson 10 · Compare meanings with embeddings
+
+An embedding represents a passage as a vector of numbers. OpenAI creates the vectors, then C# calculates cosine similarity for pairs of sentences. Compare the scores for a queen, a king and an apple pie, then run the longer examples to see how rewording a passage affects its score. This lesson needs only the OpenAI key. [Lesson 10 code](Lesson_10_Embedding/Program.cs)
+
+## Lesson 11 · Answer questions from documents
+
+The first project splits a PDF into passages, creates their embeddings with OpenAI and stores them in Pinecone. Ask a question and the agent can call the same search tool to retrieve relevant passages before answering. GPT, Gemini and Claude all use the same index and OpenAI embedding model. This example needs the OpenAI and Pinecone keys, access to the configured index and the selected agent’s key. [Pinecone example](Lesson_11_RAG/Program.cs) · [Index settings](Lesson_11_RAG/PineconeClient.cs)
+
+The second project lets you ask follow-up questions about a PDF in its `Data` folder. GPT uploads and indexes the document with hosted File Search. Gemini and Claude send the document as a PDF attachment and answer from its contents. [PDF example](Lesson_11_RAG_srv/Program.cs)
+
+## Lesson 12 · Connect the examples to a user interface
+
+The Razor Pages example connects chat, PDF summarization, document search, image generation and speech to page handlers. Open a handler to see where a browser action reaches the C# code. The document search page uses a local Chroma service and OpenAI embeddings. Running this project requires the **ASP.NET and web development** workload. [Razor project](Lesson_12_Razor_Pages/Program.cs) · [Page handlers](Lesson_12_Razor_Pages/Pages)
+
+## Windows Forms examples
+
+The desktop examples connect a Send button to an asynchronous C# chat call. The first two forms show sending a message and clearing the history. The third adds a system prompt and streams the reply. The last two show how to disable input while waiting and display the reply or an error. Install **.NET desktop development** and choose the provider in the form project’s `Program.cs`. [Form 1](WinForm_1/Program.cs) · [Form 2](WinForm_2/Program.cs) · [Form 3](WinForm_3/Program.cs) · [Form 4](WinForm_4/Program.cs) · [Form 5](WinForm_5/Program.cs)
 
 Course materials by Gilad Markman. [Author's site](https://webprogramming.azurewebsites.net/) · [Course slides](https://www.dropbox.com/scl/fo/upt25ke47aqeprnccitla/AEdxFqKDXbm_cGPXEY_w8h4?rlkey=v58m7u94svuz3owii4xjigft4&dl=0) · [Video playlist](https://www.youtube.com/playlist?list=PLDDjraqDVBZYs5J5PCp_KSXCeP29JzYuM)
-
-## Run your first example in Visual Studio
-
-1. Open the `Hishtalmot2027` branch and load [SK.sln](SK.sln) in **Visual Studio 2026** with the **.NET 10 SDK**. The Windows Forms examples use the **.NET desktop development** workload. The optional Razor Pages project also uses **ASP.NET and web development**.
-2. If you already have a `.env` file beside the solution, use it. For a fresh checkout, copy [.env_example](.env_example) to `.env` in the same folder. Set the key for the model you intend to run.
-3. In **Solution Explorer**, right-click **Lesson_1_intro** and select **Set as Startup Project**. Beside the green Run button, choose **GPT**, **Claude** or **Gemini**. Press **F5** and enter a question in the console.
-4. To see the model use a tool, set **Lesson_8_MCP** as the startup project, choose **GPT** or **Claude**, and press **F5**. Press **Enter** at the prompt to run the built-in question about streaming Responses in C#. The console prints the name of the tool when the model calls it, followed by the answer.
-
-| Provider | Key in `.env` | API used by the C# examples |
-|---|---|---|
-| OpenAI | `OPENAI_API_KEY` | GPT uses the Responses API for conversation and tools. The vector examples use the dedicated embeddings client. |
-| Anthropic | `ANTHROPIC_API_KEY` | Claude uses the Messages API. The basic chat examples use the official SDK's `AsIChatClient` adapter. |
-| Google | `GOOGLE_API_KEY` | Gemini uses the Google Gen AI SDK's `GenerateContentAsync` for chat, tools and media. |
-
-The default text models are `gpt-5.4-mini`, `claude-sonnet-5-5` and `gemini-3.8-flash`. To change them, set `OPENAI_MODEL`, `ANTHROPIC_MODEL` or `GEMINI_MODEL` in `.env`. The GPT image tool has its own `OPENAI_IMAGE_MODEL` setting. [Model and key settings](CourseAI/CourseModels.cs)
-
-## Three examples worth opening first
-
-| To see how to… | Start here | What to look for |
-|---|---|---|
-| Let an agent call your own C# code | [GPT date and time example](Lesson_8_Tools/Tools3_GPT.cs) | The model requests `GetDate` or `GetTime`. The application runs the method and sends back its result with the call ID. |
-| Give an agent a tool that already exists | [MCP console program](Lesson_8_MCP/Program.cs) · [GPT request](Lesson_8_MCP/GptMcp.cs) · [Claude request](Lesson_8_MCP/ClaudeMcp.cs) | Both requests give the model access to `search_openai_docs` on the public OpenAI Docs MCP server. The model provider handles the exchange with the server. Only the selected model's key is needed. The MCP server is free to access. Model usage follows the provider's pricing. |
-| Save an artifact from the model | [Create an image](Lesson_9_Simple_Image/CreateImage.cs) · [Draw a Python chart](Lesson_8_Python_Plot/SavePythonPlot.cs) | Both projects save a PNG and print its path. The image example writes bytes to `Images`. The chart example plots four months of reading data and writes to `Plots`. Python runs on the provider's server. |
-
-For GPT image generation, the SDK exposes the PNG bytes on the typed image result as `ImageResultBytes`. A chart produced by Code Interpreter follows a different path. The response contains a file reference, and `DownloadContainerFileAsync` downloads the bytes. For Claude, the hosted code tool draws or edits the PNG with Python, and the Anthropic Files API downloads it. [GPT media helper](CourseAI/ResponsesMedia.cs) · [Claude file helper](CourseAI/ClaudeFiles.cs)
-
-## Lesson guide
-
-### Model basics
-
-| Project | What the example does |
-|---|---|
-| [1 · Introduction](Lesson_1_intro/Program.cs) | Sends one question through the selected SDK. Use `--http` to see the underlying HTTP request. Use `--tokens` for the local tokenizer demonstration, or `--claude --tokens` to count input tokens with Claude. |
-| [2 · Stateless calls](Lesson_2_StateLess/Program.cs) | Sends only the latest question. Give the model a name, then ask for it in the next turn. |
-| [3 · History](Lesson_3_History/Program.cs) | Repeats the same conversation while keeping earlier turns. The GPT variant `--server-history` continues the conversation with the previous response ID. |
-| [4 · System prompts](Lesson_4_Prompts/Program.cs) | Reads an instruction once and applies it throughout the conversation. Try “Answer in one sentence” with each of the three providers. |
-| [5 · Model settings](Lesson_5_settings/Program.cs) | GPT sets an output limit and reasoning effort. Claude sets an output limit of 512 tokens. Gemini demonstrates sampling settings and a stop sequence. |
-| [6 · Streaming](Lesson_6_streaming/Program.cs) | Uses `await foreach` to print text as it arrives. Compare the three providers' streaming code in the same project. |
-| [7 · Structured output](Lesson_7_JSON/Program.cs) | Requests a list of countries and populations as text, then as JSON requested in the prompt, then with a schema. The examples parse the structured answer into C# objects. |
-
-### Agents and tools
-
-| Project | What the application runs |
-|---|---|
-| [8 · Date and time tools](Lesson_8_Tools/Program.cs) | The default example exposes real C# functions. The earlier `--one-step` and `--multi-step` examples show how a model can select an action using structured JSON. |
-| [8 · Web search from C#](Lesson_8_Tools2/Program.cs) | The model can request a Tavily search. The application calls Tavily with `TAVILY_API_KEY` and returns the results to the model. |
-| [8 · Database tools](Lesson_8_Tools3/Program.cs) | The model can inspect the schema and request SQL operations against the course database. The example uses `AI_Programming.mdf` and the SQL Server LocalDB instance named in [SQLTools.cs](Lesson_8_Tools3/SQLTools.cs). |
-| [8 · Provider-hosted web search](Lesson_8_Tools4/Program.cs) | GPT, Claude and Gemini each use their provider's hosted web search tool. |
-| [8 · Remote MCP](Lesson_8_MCP/Program.cs) | GPT and Claude search the same OpenAI documentation server. The application sends one model request. The project includes separate Visual Studio launch profiles for the two providers. |
-| [8 · Combined tools](Lesson_8_Tools5/Program.cs) | Combines local tools with hosted search and artifact generation. The trace shows tool calls, results and available execution output. |
-
-In the explicit GPT and Gemini loops, one model response may request several C# functions. The application collects the results, returns them together, and finishes when there are no local calls left. After five tool rounds it asks for the final answer with further calls disabled. In the Claude date and time example, the SDK invokes the registered C# functions. [GPT loop](Lesson_8_Tools/Tools3_GPT.cs) · [Gemini loop](Lesson_8_Tools/Tools3_Gemini.cs) · [Claude tools](Lesson_8_Tools/ClaudeTools.cs)
-
-GPT keeps the response items in the conversation history and matches each result to its call ID. Gemini keeps the full model turn and returns the function name and ID with the result. For the provider-specific details, see [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Google's guide to migrating from GenerateContent to Interactions](https://ai.google.dev/gemini-api/docs/migrate-to-interactions), and the [Anthropic C# SDK guide](https://platform.claude.com/docs/en/api/sdks/csharp).
-
-### Images, voice and documents
-
-| Project | What it produces or retrieves |
-|---|---|
-| [9 · Images and voice](Lesson_9_images_Voice/Program.cs) | The default voice path reads text aloud with Gemini TTS and saves a WAV file. Selecting Claude adds a narration preparation step and requires both Anthropic and Google keys. Use `--image` for image generation. |
-| [9 · Create or edit an image](Lesson_9_images_Voice_2/Program.cs) | The default action edits a source image in the project's `Img` folder. Use `--create` for a new image. GPT and Gemini use image generation tools or models. Claude uses hosted Python to edit or draw the image. |
-| [10 · Embeddings](Lesson_10_Embedding/Program.cs) | Creates OpenAI embeddings for sentences and calculates cosine similarity in C#. Selecting Claude adds an explanation of those scores and still requires the OpenAI embedding key. |
-| [11 · Search a Pinecone index](Lesson_11_RAG/Program.cs) | Optionally splits a PDF into chunks and indexes them using OpenAI embeddings. GPT or Claude can then search the chunks to answer questions. This example needs `PINECONE_API_KEY` and access to the index configured in [PineconeClient.cs](Lesson_11_RAG/PineconeClient.cs). |
-| [11 · Ask questions about a PDF](Lesson_11_RAG_srv/Program.cs) | Choose a PDF from the project's `Data` folder. GPT uploads it, waits for indexing, and uses hosted File Search. Claude attaches the PDF to the conversation. Each path uses only its own model key. |
-
-### User interfaces
-
-The [Razor Pages project](Lesson_12_Razor_Pages) includes chat, PDF summarization, document search, images and voice. Its chat and summarization pages use GPT Responses or Claude Messages. Set `COURSE_PROVIDER=claude` in `.env` to select Claude. The document search page uses a local Chroma service and OpenAI embeddings.
-
-The Windows Forms examples reuse the same chat clients. [WinForm_1](WinForm_1/Form1.cs) uses GPT or Claude. [WinForm_2](WinForm_2/Form1.cs), [WinForm_4](WinForm_4/Form1.cs) and [WinForm_5](WinForm_5/Form1.cs) use Gemini or Claude. [WinForm_3](WinForm_3/Form1.cs) has a provider selector and streams the answer from GPT, Claude or Gemini.

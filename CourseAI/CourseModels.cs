@@ -6,20 +6,6 @@ public static class CourseModels
 {
     static CourseModels() => Env.NoClobber().TraversePath().Load();
 
-    public static string Provider
-    {
-        get
-        {
-            foreach (var argument in Environment.GetCommandLineArgs())
-            {
-                if (argument == "--gpt") return "gpt";
-                if (argument == "--claude") return "claude";
-                if (argument == "--gemini") return "gemini";
-            }
-            return Environment.GetEnvironmentVariable("COURSE_PROVIDER")?.ToLowerInvariant() ?? "";
-        }
-    }
-    public static bool UseClaude => Provider == "claude";
     public static string Claude => Environment.GetEnvironmentVariable("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5";
     public static string Gpt => Environment.GetEnvironmentVariable("OPENAI_MODEL") ?? "gpt-5.4-mini";
     public static string Image => Environment.GetEnvironmentVariable("OPENAI_IMAGE_MODEL") ?? "gpt-image-2.6-flare";

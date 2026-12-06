@@ -59,8 +59,3 @@ Console.WriteLine($"Similarity dinner3 vs maria:  {sim35:F3}");
 Console.WriteLine($"Similarity dinner1 vs dog:  {sim16:F3}");
 
 Console.WriteLine(emb1.Length);
-if (CourseAI.CourseModels.UseClaude)
-{
-    var claude = new CourseAI.ClaudeChat("Explain the measured cosine similarities to a beginning C# programmer.");
-    Console.WriteLine(await claude.Call($"{sentenceA} / {sentenceB}: {simAB:F3}\n{sentenceA} / {sentenceC}: {simAC:F3}\n{sentenceB} / {sentenceC}: {simBC:F3}"));
-}

@@ -41,9 +41,7 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 IsGenerating = true;
 
-                var narration = UserPrompt;
-                if (CourseAI.CourseModels.UseClaude)
-                    narration = await new CourseAI.ClaudeChat("Prepare this text for reading aloud. Retain its language and meaning. Return only the narration.").Call(narration);
+                var narration = await PageChat.Provider.PrepareNarration(UserPrompt);
                 var renderer = new Google_Voice(outputFolder: Path.Combine("wwwroot", "audio"));
                 var fileName = $"generated_voice_{Guid.NewGuid():N}.wav";
                 await renderer.GenerateVoiceAsync(narration, fileName, Voice, $"Speak at {Speed}x normal speed.");

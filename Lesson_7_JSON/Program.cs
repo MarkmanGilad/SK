@@ -1,2 +1,3 @@
-if (CourseAI.CourseModels.Provider == "gemini") await Gemini_example.Run();
-else await OpenAI_example.Run();
+await OpenAI_example.Run();
+// await Gemini_example.Run();
+// await Claude_example.Run();

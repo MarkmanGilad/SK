@@ -1,6 +1,0 @@
-{
-  "profiles": {
-    "GPT": { "commandName": "Project", "commandLineArgs": "--gpt" },
-    "Claude": { "commandName": "Project", "commandLineArgs": "--claude" }
-  }
-}

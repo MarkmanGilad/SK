@@ -1,13 +1,8 @@
-using CourseAI;
+await GptExample.Run();
+// await GeminiExample.Run();
+// await ClaudeExample.Run();
 
-if (args.Contains("--server-history"))
-{
-    await GptExample.RunWithServerHistory();
-    return;
-}
-switch (CourseModels.Provider)
-{
-    case "claude": await ClaudeExample.Run(); break;
-    case "gpt": await GptExample.Run(); break;
-    default: await GeminiExample.Run(); break;
-}
+// Let the provider store the conversation between turns.
+// await GptExample.RunWithServerHistory();
+// await GeminiServerHistory.Run();
+// await ClaudeServerHistory.Run();

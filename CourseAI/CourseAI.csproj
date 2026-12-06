@@ -6,6 +6,8 @@
     <NoWarn>$(NoWarn);OPENAI001;MEAI001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Google.GenAI" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
     <PackageReference Include="Anthropic" Version="13.17.0" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />

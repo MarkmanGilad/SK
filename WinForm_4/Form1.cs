@@ -1,13 +1,14 @@
+using CourseAI;
 namespace WinForm_4
 {
     public partial class Form1 : Form
     {
-        private readonly CourseAI.ClaudeChat? claude = CourseAI.CourseModels.UseClaude ? new() : null;
-        private readonly Gemini_SDK? gemini = CourseAI.CourseModels.UseClaude ? null : new(CourseAI.CourseModels.Gemini);
-
-        public Form1()
+        private readonly FormConversation chat;
+        public Form1(CourseProvider provider)
         {
             InitializeComponent();
+            chat = new FormConversation(provider);
+            FormClosed += (_, _) => chat.Dispose();
             lblStatus.Text = "Ready";
         }
 
@@ -49,7 +50,7 @@ namespace WinForm_4
 
             try
             {
-                var response = claude is null ? await gemini!.Call(userMessage) : await claude.Call(userMessage);
+                var response = await chat.Ask(userMessage);
                 AppendMessage("AI", response);
                 lblStatus.Text = "Ready";
             }

@@ -30,15 +30,13 @@ public class Tools1_GPT
             """;
 
         var tools = new DateTimeTools();
-        Func<string, string?, Task<string>> call = CourseAI.CourseModels.UseClaude
-            ? new CourseAI.ClaudeChat(systemPrompt).Call
-            : new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt).Call;
+        var chat = new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
         Console.Write("Ask your question: ");
         var userQuestion = Console.ReadLine();
 
-        var stepJson = await call(userQuestion, stepSchema);
+        var stepJson = await chat.Call(userQuestion, stepSchema);
         var step = JsonSerializer.Deserialize<AgentStep>(stepJson, jsonOptions);
 
         if (step is null) return;
@@ -53,7 +51,7 @@ public class Tools1_GPT
         {
             var toolResult = tools.GetDate();
             var message = $"Tool result: {toolResult}. Now return FinalAnswer with the result.";
-            var finalJson = await call(message, stepSchema);
+            var finalJson = await chat.Call(message, stepSchema);
 
             var finalStep = JsonSerializer.Deserialize<AgentStep>(finalJson, jsonOptions);
 
@@ -61,4 +59,3 @@ public class Tools1_GPT
         }
     }
 }
-

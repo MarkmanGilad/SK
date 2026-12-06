@@ -1,18 +1,11 @@
-using CourseAI;
-using Lesson_1_intro;
+const string question = "Why is the sky blue? Answer in one sentence.";
 
-if (args.Contains("--tokens"))
-{
-    if (CourseModels.UseClaude) await ClaudeIntro.CountTokens();
-    else new Tokens().RunDemo();
-    return;
-}
-if (CourseModels.UseClaude)
-{
-    Console.Write("You (Claude) >> ");
-    var prompt = Console.ReadLine() ?? "";
-    Console.WriteLine(args.Contains("--http") ? await ClaudeIntro.Http(prompt) : await new ClaudeChat().Call(prompt));
-}
-else if (CourseModels.Provider == "gpt")
-    Console.WriteLine(args.Contains("--http") ? await OpenAI_Http.Call() : await OpenAI_SDK_Response.Call());
-else Console.WriteLine(args.Contains("--http") ? await Gemini_Http.Call() : await Gemini_SDK.Call());
+// Use the SDK
+Console.WriteLine(await OpenAI_SDK_Response.Call(question));
+// Console.WriteLine(await Gemini_SDK.Call(question));
+// Console.WriteLine(await Claude_SDK.Call(question));
+
+// Send the same question over HTTP
+// Console.WriteLine(await OpenAI_Http.Call(question));
+// Console.WriteLine(await Gemini_Http.Call(question));
+// Console.WriteLine(await Claude_Http.Call(question));

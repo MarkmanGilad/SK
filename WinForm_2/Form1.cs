@@ -1,13 +1,14 @@
+using CourseAI;
 namespace WinForm_2
 {
     public partial class Form1 : Form
     {
-        private readonly CourseAI.ClaudeChat? claude = CourseAI.CourseModels.UseClaude ? new() : null;
-        private readonly Gemini_SDK? _geminiSdk = CourseAI.CourseModels.UseClaude ? null : new(CourseAI.CourseModels.Gemini);
-
-        public Form1()
+        private readonly FormConversation chat;
+        public Form1(CourseProvider provider)
         {
             InitializeComponent();
+            chat = new FormConversation(provider);
+            FormClosed += (_, _) => chat.Dispose();
             txtInput.KeyDown += TxtInput_KeyDown;
         }
 
@@ -26,8 +27,7 @@ namespace WinForm_2
         private void BtnClear_Click(object? sender, EventArgs e)
         {
             rtbChat.Clear();
-            _geminiSdk?.ClearHistory();
-            claude?.ClearHistory();
+            chat.Clear();
         }
 
         private async Task SendMessageAsync()
@@ -41,8 +41,8 @@ namespace WinForm_2
 
             try
             {
-                var response = claude is null ? await _geminiSdk!.Call(userMessage) : await claude.Call(userMessage);
-                AppendMessage(claude is null ? "Gemini" : "Claude", response, Color.DarkGreen);
+                var response = await chat.Ask(userMessage);
+                AppendMessage(chat.Name, response, Color.DarkGreen);
             }
             catch (Exception ex)
             {

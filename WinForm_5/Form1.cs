@@ -1,21 +1,15 @@
+using CourseAI;
 namespace WinForm_5
 {
     public partial class Form1 : Form
     {
-        private Gemini_SDK? gemini;
-        private CourseAI.ClaudeChat? claude;
-
-        public Form1()
+        private readonly FormConversation chat;
+        public Form1(CourseProvider provider)
         {
             InitializeComponent();
-            if (CourseAI.CourseModels.UseClaude) claude = new();
-            else InitializeGemini();
+            chat = new FormConversation(provider);
+            FormClosed += (_, _) => chat.Dispose();
             txtInput.KeyDown += TxtInput_KeyDown;
-        }
-
-        private void InitializeGemini()
-        {
-            gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini);
         }
 
         private void TxtInput_KeyDown(object? sender, KeyEventArgs e)
@@ -41,8 +35,8 @@ namespace WinForm_5
 
             try
             {
-                var response = claude is null ? await gemini!.Call(userMessage) : await claude.Call(userMessage);
-                AppendMessage(claude is null ? "Gemini: " : "Claude: ", response, System.Drawing.Color.Green);
+                var response = await chat.Ask(userMessage);
+                AppendMessage(chat.Name + ": ", response, System.Drawing.Color.Green);
             }
             catch (Exception ex)
             {

@@ -40,30 +40,6 @@ if (loadPdf == 'Y' || loadPdf == 'y')
 Console.WriteLine("\nRAG Chat Started!");
 Console.WriteLine("Ask questions about your documents. Type 'quit' to exit.\n");
 
-Func<string, Task<string>> answerQuestion;
-if (CourseAI.CourseModels.UseClaude)
-{
-    var index = new PineconeClient();
-    async Task<string> Search(string question) => string.Join("\n\n", await index.Search(question, 4));
-    var options = new Microsoft.Extensions.AI.ChatOptions
-    {
-        Tools = [Microsoft.Extensions.AI.AIFunctionFactory.Create(Search, "PineconeSearch")]
-    };
-    var claude = new CourseAI.ClaudeChat("Answer only from the documents. Search Pinecone before answering and say when evidence is missing.", options: options);
-    answerQuestion = claude.Call;
-}
-else answerQuestion = new RagChat().GetAnswer;
-
-while (true)
-{
-    Console.Write("You: ");
-    var question = Console.ReadLine();
-
-    if (string.IsNullOrWhiteSpace(question) || question.ToLower() == "quit")
-        break;
-
-    var answer = await answerQuestion(question);
-    Console.WriteLine($"AI: {answer}\n");
-}
-
-Console.WriteLine("Goodbye!");
+await GptRag.Run();
+// await GeminiRag.Run();
+// await ClaudeRag.Run();

@@ -16,4 +16,10 @@
   <ItemGroup>
     <ProjectReference Include="..\CourseAI\CourseAI.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../CourseAI/GptProvider.cs" Link="Providers/GptProvider.cs" />
+    <None Include="../CourseAI/GeminiProvider.cs" Link="Providers/GeminiProvider.cs" />
+    <None Include="../CourseAI/ClaudeProvider.cs" Link="Providers/ClaudeProvider.cs" />
+  </ItemGroup>
+
 </Project>

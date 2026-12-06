@@ -3,10 +3,8 @@ using Microsoft.Extensions.AI;
 
 internal static class ClaudeTools
 {
-    public static async Task Run(string[] args)
+    public static async Task Run()
     {
-        if (args.Contains("--one-step")) { await new Tools1_GPT().Run(); return; }
-        if (args.Contains("--multi-step")) { await new Tools2_GPT().Run(); return; }
         var clock = new DateTimeTools();
         var options = new ChatOptions
         {

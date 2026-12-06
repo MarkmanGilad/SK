@@ -1,15 +1,14 @@
-using CourseAI;
+// Native function calls
+await new Tools3_GPT().Run();
+// await new Tools3_Gemini().Run();
+// await ClaudeTools.Run();
 
-if (CourseModels.UseClaude) await ClaudeTools.Run(args);
-else if (args.Contains("--one-step"))
-{
-    if (CourseModels.Provider == "gpt") await new Tools1_GPT().Run();
-    else await new Tools1_Gemini().Run();
-}
-else if (args.Contains("--multi-step"))
-{
-    if (CourseModels.Provider == "gpt") await new Tools2_GPT().Run();
-    else await new Tools2_Gemini().Run();
-}
-else if (CourseModels.Provider == "gpt") await new Tools3_GPT().Run();
-else await new Tools3_Gemini().Run();
+// One JSON action
+// await new Tools1_GPT().Run();
+// await new Tools1_Gemini().Run();
+// await new Tools1_Claude().Run();
+
+// Multiple JSON actions
+// await new Tools2_GPT().Run();
+// await new Tools2_Gemini().Run();
+// await new Tools2_Claude().Run();

@@ -46,20 +46,11 @@ namespace Lesson_12_Razor_Pages.Pages
                 IsGenerating = true;
 
                 var prompt = $"{UserPrompt}. Style: {Style}. Target dimensions: {ImageSize}. Quality: {Quality}.";
-                var size = ImageSize switch
-                {
-                    "1536x1024" => ImageGenerationToolSize.W1536xH1024,
-                    "1024x1536" => ImageGenerationToolSize.W1024xH1536,
-                    _ => ImageGenerationToolSize.W1024xH1024
-                };
-                var png = CourseAI.CourseModels.UseClaude
-                    ? await CourseAI.ClaudeFiles.DrawPng(prompt)
-                    : await CourseAI.ResponsesMedia.GenerateImage(prompt, ResponseTool.CreateImageGenerationTool(
-                        model: CourseAI.CourseModels.Image, size: size, quality: Quality == "hd" ? "high" : "medium"));
-                string fileName = $"generated_image_{Guid.NewGuid():N}.png";
+                var image = await PageChat.Provider.Draw(prompt, ImageSize, Quality);
+                string fileName = $"generated_image_{Guid.NewGuid():N}{image.Extension}";
                 string fullPath = Path.Combine("wwwroot", "images", fileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-                await System.IO.File.WriteAllBytesAsync(fullPath, png);
+                await System.IO.File.WriteAllBytesAsync(fullPath, image.Bytes);
 
                 // Set path for display (relative to wwwroot)
                 GeneratedImagePath = $"/images/{fileName}";

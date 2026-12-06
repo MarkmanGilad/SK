@@ -1,3 +1,10 @@
+using CourseAI;
+using Lesson_12_Razor_Pages.Pages;
+
+PageChat.Provider = new GptProvider();
+// PageChat.Provider = new GeminiProvider();
+// PageChat.Provider = new ClaudeProvider();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

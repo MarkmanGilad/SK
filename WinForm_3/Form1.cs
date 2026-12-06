@@ -1,19 +1,19 @@
+using CourseAI;
 namespace WinForm_3
 {
     public partial class Form1 : Form
     {
-        private CourseAI.ClaudeChat? _claude;
-        private Gemini_SDK? _gemini;
-        private OpenAI_SDK_Response? _openAi;
-        private string _activeProvider = string.Empty;
-        private string _activeSystemPrompt = string.Empty;
-
-        public Form1()
+        private readonly FormConversation chat;
+        private string activePrompt = "";
+        public Form1(CourseProvider provider)
         {
             InitializeComponent();
+            chat = new FormConversation(provider);
+            FormClosed += (_, _) => chat.Dispose();
             txtInput.KeyDown += TxtInput_KeyDown;
-            cmbProvider.Items.AddRange(["Gemini", "OpenAI", "Claude"]);
-            cmbProvider.SelectedItem = CourseAI.CourseModels.UseClaude ? "Claude" : "Gemini";
+            cmbProvider.Items.Add(chat.Name);
+            cmbProvider.SelectedIndex = 0;
+            cmbProvider.Enabled = false;
         }
 
         private async void TxtInput_KeyDown(object? sender, KeyEventArgs e)
@@ -31,9 +31,7 @@ namespace WinForm_3
         private void BtnClear_Click(object? sender, EventArgs e)
         {
             rtbChat.Clear();
-            _gemini?.ClearHistory();
-            _openAi?.ClearHistory();
-            _claude?.ClearHistory();
+            chat.Clear();
             lblStatus.Text = "Ready";
         }
 
@@ -48,30 +46,11 @@ namespace WinForm_3
 
             try
             {
-                EnsureServices();
-
-                var aiName = _activeProvider;
-                StartAssistantMessage(aiName, Color.DarkGreen);
-
-                if (_activeProvider == "Claude")
-                {
-                    await foreach (var chunk in _claude!.CallStream(userMessage)) AppendAssistantChunk(chunk);
-                }
-                else if (_activeProvider == "OpenAI")
-                {
-                    await foreach (var chunk in _openAi!.CallStream(userMessage))
-                    {
-                        AppendAssistantChunk(chunk);
-                    }
-                }
-                else
-                {
-                    await foreach (var chunk in _gemini!.CallStream(userMessage))
-                    {
-                        AppendAssistantChunk(chunk);
-                    }
-                }
-
+                string prompt = txtSystemPrompt.Text.Trim();
+                if (activePrompt != prompt) chat.Clear();
+                activePrompt = prompt;
+                StartAssistantMessage(chat.Name, Color.DarkGreen);
+                await foreach (var chunk in chat.Stream(userMessage, prompt)) AppendAssistantChunk(chunk);
                 EndAssistantMessage();
             }
             catch (Exception ex)
@@ -82,30 +61,6 @@ namespace WinForm_3
             finally
             {
                 SetUiBusy(false);
-            }
-        }
-
-        private void EnsureServices()
-        {
-            var provider = cmbProvider.SelectedItem?.ToString() ?? "Gemini";
-            var systemPrompt = txtSystemPrompt.Text.Trim();
-
-            var providerChanged = !_activeProvider.Equals(provider, StringComparison.Ordinal);
-            var promptChanged = !_activeSystemPrompt.Equals(systemPrompt, StringComparison.Ordinal);
-
-            if (!providerChanged && !promptChanged) return;
-
-            _activeProvider = provider;
-            _activeSystemPrompt = systemPrompt;
-
-            if (provider == "Claude") _claude = new CourseAI.ClaudeChat(systemPrompt);
-            else if (provider == "OpenAI")
-            {
-                _openAi = new OpenAI_SDK_Response(CourseAI.CourseModels.Gpt, systemPrompt);
-            }
-            else
-            {
-                _gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini, systemPrompt);
             }
         }
 
@@ -158,7 +113,6 @@ namespace WinForm_3
         {
             btnSend.Enabled = !busy;
             txtInput.Enabled = !busy;
-            cmbProvider.Enabled = !busy;
             txtSystemPrompt.Enabled = !busy;
             progressBar.Visible = busy;
             progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;

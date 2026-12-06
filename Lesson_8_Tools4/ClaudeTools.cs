@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 
 internal static class ClaudeTools
 {
-    public static async Task Run(string[] args)
+    public static async Task Run()
     {
         var options = new ChatOptions
         {

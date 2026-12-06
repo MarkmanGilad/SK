@@ -1,71 +1,28 @@
-using DotNetEnv;
+using CourseAI;
+using System.Net.Http.Json;
 using System.Text;
-using System.Text.Json;
 
-namespace Lesson_1_intro
+internal static class Gemini_Http
 {
-    public class Gemini_Http
+    public static async Task<string> Call(string question)
     {
-        public static async Task<string> Call()
-        {
-            Env.NoClobber().TraversePath().Load();
-            var GeminiAPIKey = CourseAI.CourseModels.GeminiKey;
-            string model = CourseAI.CourseModels.Gemini;
+        using var client = new HttpClient();
+        client.DefaultRequestHeaders.Add("x-goog-api-key", CourseModels.GeminiKey);
+        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{CourseModels.Gemini}:generateContent";
+        var request = new { contents = new[] { new { parts = new[] { new { text = question } } } } };
 
-            // User prompt message
-            Console.Write("You (Gemini_Http) >> ");
-            string userMessage = Console.ReadLine();
+        using var response = await client.PostAsJsonAsync(url, request);
+        response.EnsureSuccessStatusCode();
+        var answer = await response.Content.ReadFromJsonAsync<Answer>();
 
-            // Create HTTP client
-            using var httpClient = new HttpClient();
-
-            httpClient.DefaultRequestHeaders.Add("x-goog-api-key", GeminiAPIKey);
-
-            // Build the API URL
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:" +
-                "generateContent";
-
-            // Create the request payload
-            var payload = new
-            {
-                contents = new[]
-                {
-                    new
-                    {
-                        parts = new[]
-                        {
-                            new { text = userMessage }
-                        }
-                    }
-                }
-            };
-                        
-            var content = new StringContent(JsonSerializer.Serialize(payload), 
-                Encoding.UTF8, "application/json");
-            
-            // Send the HTTP request
-            // First await: sends the request and waits until the response headers (status code) arrive
-            // The response body may not be downloaded yet at this point
-            var response = await httpClient.PostAsync(url, content);
-            
-            // Throws HttpRequestException if not success
-            response.EnsureSuccessStatusCode();
-                        
-            // Second await: headers arrived with PostAsync, we wait for the full response body to download
-            var json = await response.Content.ReadAsStringAsync();
-
-            // Parse the raw JSON string into a navigable document tree
-            var result = JsonDocument.Parse(json);
-
-            // Navigate the JSON tree: candidates[0] -> content -> parts[0] -> text
-            var completion = result.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString();
-
-            return completion;
-        }
+        var text = new StringBuilder();
+        foreach (var part in answer!.Candidates[0].Content.Parts)
+            if (part.Thought != true) text.Append(part.Text);
+        return text.ToString();
     }
+
+    private record Answer(Candidate[] Candidates);
+    private record Candidate(Content Content);
+    private record Content(Part[] Parts);
+    private record Part(string? Text, bool? Thought);
 }

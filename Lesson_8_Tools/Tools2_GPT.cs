@@ -30,9 +30,7 @@ public class Tools2_GPT
             }
             """;
 
-        Func<string, string?, Task<string>> call = CourseAI.CourseModels.UseClaude
-            ? new CourseAI.ClaudeChat(systemPrompt).Call
-            : new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt).Call;
+        var chat = new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var tools = new DateTimeTools();
 
@@ -48,7 +46,7 @@ public class Tools2_GPT
             if (i == maxSteps - 1)
                 message += "\nThis is the final round. Return FinalAnswer using the results above.";
 
-            var stepJson = await call(message, stepSchema);
+            var stepJson = await chat.Call(message, stepSchema);
             var step = JsonSerializer.Deserialize<AgentStep>(stepJson, jsonOptions);
             if (step is null) return;
 
