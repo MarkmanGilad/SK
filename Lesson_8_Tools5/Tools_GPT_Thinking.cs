@@ -5,7 +5,6 @@ using System.Text.Json;
 
 public class Tools_GPT_Thinking
 {
-    private string? ContainerId { get; set; }
 
     public async Task Run(bool thinking = true)
     {
@@ -18,8 +17,13 @@ public class Tools_GPT_Thinking
                 Use RetrieveTable to run SELECT queries on the SQL database.
                 Use ExecuteNonQuery only when the user explicitly asks to change data in the SQL database.
                 You may use the Code Interpreter tool when needed.
-                Use it for calculations, data analysis, plots and code-based reasoning.
+                Use it for calculations, data analysis, plots and code-based reasoning. Save generated files in /mnt/data and link to each file in your final answer.
                 Always EXECUTE code using the Code Interpreter tool. Never just show code as text.
+                You may use the image generation tool to edit images.
+                When the user asks to edit an image, use the provided image and the prompt to create the edited version.
+                After editing an image, always return a short text explaining what you changed.
+                You may use the OpenAI server web search tool when needed.
+                Use it especially for current events, recent news, and changing information.
                 """;
 
         var tools = new DateTimeTools();
@@ -29,7 +33,7 @@ public class Tools_GPT_Thinking
         var toolsList = CreateTools();
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.4",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: toolsList);
 
@@ -39,118 +43,50 @@ public class Tools_GPT_Thinking
             var message = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(message)) return;
 
-            const int maxSteps = 5;
-
-            ContainerId = null;
-
-            if (thinking)
-            {
-                Console.WriteLine();
-                Console.WriteLine("====================== Thinking ======================");
-                Console.WriteLine();
-            }
-
+            const int maxRounds = 5;
             var response = await openai.Call(message);
-
-            for (int step = 0; step < maxSteps; step++)
+            await SaveFiles(response);
+            for (int round = 1; round <= maxRounds; round++)
             {
-                int count = 0;
-                var toolOutputs = new List<ResponseItem>();
-
+                var outputs = new List<ResponseItem>();
                 foreach (var item in response.OutputItems)
                 {
-                    if (item is CodeInterpreterCallResponseItem)
+                    if (item is not FunctionCallResponseItem call) continue;
+                    string result;
+                    try
                     {
-                        count++;
+                        var args = call.FunctionArguments.ToObjectFromJson<Dictionary<string, string>>()!;
+                        if (call.FunctionName == "GetDate")
+                            result = tools.GetDate();
+                        else if (call.FunctionName == "GetTime")
+                            result = tools.GetTime();
+                        else if (call.FunctionName == "TavilySearch")
+                            result = await tavily.Search(args["query"]);
+                        else if (call.FunctionName == "GetSchema")
+                            result = sqlTools.GetSchema();
+                        else if (call.FunctionName == "RetrieveTable")
+                            result = sqlTools.RetrieveTable(args["sql"]);
+                        else if (call.FunctionName == "ExecuteNonQuery")
+                            result = sqlTools.ExecuteNonQuery(args["sql"]).ToString();
+                        else
+                            result = "Unknown tool: " + call.FunctionName;
                     }
-                    if (item is FunctionCallResponseItem call)
+                    catch (Exception error)
                     {
-                        count++;
-                        string toolResult;
-
-                        try
-                        {
-                            if (call.FunctionName == "GetDate")
-                            {
-                                toolResult = tools.GetDate();
-                            }
-                            else if (call.FunctionName == "GetTime")
-                            {
-                                toolResult = tools.GetTime();
-                            }
-                            else if (call.FunctionName == "TavilySearch")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var query = args["query"];
-                                toolResult = await tavily.Search(query);
-                            }
-                            else if (call.FunctionName == "GetSchema")
-                            {
-                                toolResult = sqlTools.GetSchema();
-                            }
-                            else if (call.FunctionName == "RetrieveTable")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var sql = args["sql"];
-                                toolResult = sqlTools.RetrieveTable(sql);
-                            }
-                            else if (call.FunctionName == "ExecuteNonQuery")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var sql = args["sql"];
-                                toolResult = sqlTools.ExecuteNonQuery(sql).ToString();
-                            }
-                            else
-                            {
-                                toolResult = "Unknown tool: " + call.FunctionName;
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            toolResult = "Tool error: " + ex.Message;
-                        }
-
-                        toolOutputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, toolResult));
+                        result = "Tool error: " + error.Message;
                     }
+                    outputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, result));
                 }
-
+                if (outputs.Count == 0) break;
                 if (thinking)
                 {
                     PrintContent(response.OutputItems);
-                    PrintContent(toolOutputs);
+                    PrintContent(outputs);
                 }
-
-                SaveFiles(response);
-
-                if (count == 0)
-                {
-                    break;
-                }
-
-                if (step == maxSteps - 1)
-                {
-                    toolOutputs.Add(ResponseItem.CreateUserMessageItem(
-                        "Max tool steps reached. No more tool calls are allowed. Reply normally with your best final answer using the information you already have."));
-
-                    response = await openai.Call(toolOutputs);
-                    SaveFiles(response);
-                    break;
-                }
-
-                response = await openai.Call(toolOutputs);
+                response = await openai.Call(outputs, allowMoreTools: round < maxRounds);
+                await SaveFiles(response);
             }
-
-            Console.WriteLine();
-            Console.WriteLine("====================== Final Answer ======================");
-            Console.WriteLine();
-
             PrintContent(response.OutputItems);
-
-            Console.WriteLine("========================== END ===========================");
-            Console.WriteLine();
         }
     }
 
@@ -171,10 +107,6 @@ public class Tools_GPT_Thinking
             }
             else if (item is CodeInterpreterCallResponseItem ci)
             {
-                if (!string.IsNullOrWhiteSpace(ci.ContainerId))
-                {
-                    ContainerId = ci.ContainerId;
-                }
 
                 Console.WriteLine($"--- Executable code (python) ---");
                 Console.WriteLine(ci.Code);
@@ -207,51 +139,35 @@ public class Tools_GPT_Thinking
         }
     }
 
-    private void SaveFiles(ResponseResult response)
+    private static async Task SaveFiles(ResponseResult response)
     {
-        foreach (var item in response.OutputItems)
+        var folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Plots"));
+        var client = new OpenAI.OpenAIClient(CourseAI.CourseModels.OpenAIKey).GetContainerClient();
+
+        async Task Save(string name, BinaryData bytes)
         {
-            if (item is CodeInterpreterCallResponseItem ci)
-            {
-                if (!string.IsNullOrWhiteSpace(ci.ContainerId))
-                {
-                    ContainerId = ci.ContainerId;
-                }
+            var path = Path.Combine(folder.FullName, $"{Guid.NewGuid():N}_{Path.GetFileName(name)}");
+            await File.WriteAllBytesAsync(path, bytes.ToArray());
+            Console.WriteLine($"Saved {path}");
+        }
 
-                foreach (var output in ci.Outputs)
-                {
-                    if (output is CodeInterpreterCallImageOutput image)
-                    {
-                        SaveImage(image.ImageUri, ci.ContainerId);
-                    }
-                }
-            }
-            else if (item is MessageResponseItem msg)
-            {
-                foreach (var part in msg.Content)
-                {
-                    foreach (var annotation in part.OutputTextAnnotations)
-                    {
-                        if (annotation is not ContainerFileCitationMessageAnnotation file)
-                        {
-                            continue;
-                        }
+        foreach (var image in response.OutputItems.OfType<ImageGenerationCallResponseItem>())
+            if (image.ImageResultBytes is not null) await Save("image.png", image.ImageResultBytes);
 
-                        if (!string.IsNullOrWhiteSpace(file.ContainerId))
-                        {
-                            ContainerId = file.ContainerId;
-                        }
+        var savedFiles = new HashSet<string>();
+        foreach (var file in CourseAI.ResponsesMedia.GetFiles(response))
+        {
+            if (!savedFiles.Add(file.FileId)) continue;
+            var bytes = await client.DownloadContainerFileAsync(file.ContainerId, file.FileId);
+            await Save(file.Filename, bytes.Value);
+        }
 
-                        SaveContainerFile(file.ContainerId, file.FileId, file.Filename);
-                    }
-
-                    var imageUriProperty = part.GetType().GetProperty("ImageUri");
-                    if (imageUriProperty?.GetValue(part) is Uri imageUri)
-                    {
-                        SaveImage(imageUri, ContainerId);
-                    }
-                }
-            }
+        foreach (var image in response.OutputItems.OfType<CodeInterpreterCallResponseItem>()
+            .SelectMany(call => call.Outputs).OfType<CodeInterpreterCallImageOutput>())
+        {
+            var uri = image.ImageUri?.OriginalString;
+            if (uri is not null && uri.StartsWith("data:image/png;base64,", StringComparison.OrdinalIgnoreCase))
+                await Save("plot.png", BinaryData.FromBytes(Convert.FromBase64String(uri[(uri.IndexOf(',') + 1)..])));
         }
     }
 
@@ -326,83 +242,11 @@ public class Tools_GPT_Thinking
                 CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration(
                     Array.Empty<string>())));
 
-        return new List<ResponseTool> {getDateTool, getTimeTool, tavilyTool, getSchemaTool, retrieveTableTool, executeNonQueryTool, codeInterpreterTool};
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
+
+        var webSearchTool = ResponseTool.CreateWebSearchTool();
+
+        return new List<ResponseTool> {getDateTool, getTimeTool, tavilyTool, getSchemaTool, retrieveTableTool, executeNonQueryTool, codeInterpreterTool, imageGenerationTool, webSearchTool };
     }
 
-    private static void SaveImage(Uri imageUri, string? containerId)
-    {
-        try
-        {
-            var path = imageUri.AbsolutePath;
-            var ext = Path.GetExtension(path);
-            if (string.IsNullOrEmpty(ext)) ext = ".png";
-
-            using var http = new HttpClient();
-            var apiKey = Environment.GetEnvironmentVariable("OpenAIKey");
-            if (!string.IsNullOrEmpty(apiKey))
-            {
-                http.DefaultRequestHeaders.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
-            }
-            if (!string.IsNullOrEmpty(containerId))
-            {
-                http.DefaultRequestHeaders.Add("OpenAI-Container", containerId);
-            }
-
-            var bytes = http.GetByteArrayAsync(imageUri).GetAwaiter().GetResult();
-
-            var fileName = $"plot_{DateTime.Now:yyyyMMdd_HHmmss_fff}{ext}";
-            var folder = Path.GetFullPath(
-                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Plots"));
-            Directory.CreateDirectory(folder);
-            var fullPath = Path.Combine(folder, fileName);
-            System.IO.File.WriteAllBytes(fullPath, bytes);
-            Console.WriteLine($"[Image saved: {fullPath}]");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Image save failed: {ex.Message}]");
-        }
-    }
-
-    private static void SaveContainerFile(string? containerId, string? fileId, string? filename)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(containerId) || string.IsNullOrWhiteSpace(fileId))
-            {
-                Console.WriteLine("[File save failed: missing container id or file id]");
-                return;
-            }
-
-            using var http = new HttpClient();
-            var apiKey = Environment.GetEnvironmentVariable("OpenAIKey");
-            if (!string.IsNullOrEmpty(apiKey))
-            {
-                http.DefaultRequestHeaders.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
-            }
-
-            http.DefaultRequestHeaders.Add("OpenAI-Container", containerId);
-
-            var uri = new Uri($"https://api.openai.com/v1/containers/{containerId}/files/{fileId}/content");
-            var bytes = http.GetByteArrayAsync(uri).GetAwaiter().GetResult();
-
-            var safeName = string.IsNullOrWhiteSpace(filename)
-                ? $"file_{DateTime.Now:yyyyMMdd_HHmmss_fff}.bin"
-                : Path.GetFileName(filename);
-
-            var folder = Path.GetFullPath(
-                Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Plots"));
-            Directory.CreateDirectory(folder);
-
-            var fullPath = Path.Combine(folder, $"{DateTime.Now:yyyyMMdd_HHmmss_fff}_{safeName}");
-            System.IO.File.WriteAllBytes(fullPath, bytes);
-            Console.WriteLine($"[File saved: {fullPath}]");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[File save failed: {ex.Message}]");
-        }
-    }
 }

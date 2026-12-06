@@ -1,4 +1,4 @@
-﻿#pragma warning disable OPENAI001
+#pragma warning disable OPENAI001
 using OpenAI.Responses;
 
 public class OpenAI_SDK_Response
@@ -10,7 +10,7 @@ public class OpenAI_SDK_Response
 
     public OpenAI_SDK_Response(string model, string? systemPrompt = null)
     {
-        var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
+        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         this.model = model;
         this.systemPrompt = systemPrompt;
@@ -24,7 +24,7 @@ public class OpenAI_SDK_Response
 
         var config = new CreateResponseOptions
         {
-            Model = model, // Model name to run (for example: gpt-5.2 / gpt-5-mini)
+            Model = model,
             Instructions = systemPrompt
         };
 

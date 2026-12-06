@@ -1,8 +1,7 @@
-using Microsoft.Extensions.AI;
+using OpenAI.Embeddings;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.Connectors.Chroma;
 using Microsoft.SemanticKernel.Memory;
-using Microsoft.Extensions.DependencyInjection;
 
 #pragma warning disable SKEXP0001
 #pragma warning disable SKEXP0010
@@ -13,19 +12,15 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
 {
     public class ChromaClient
     {
-        private readonly Kernel _kernel;
+        private readonly EmbeddingClient _encoder;
         private readonly ChromaMemoryStore _store;
         private readonly string _collection;
-        private static int _globalDocumentCounter = 0; // Static counter to ensure unique IDs across all uploads
 
         public ChromaClient(string openAiKey, string collectionName = "rag_demo",
                             string embeddingModel = "text-embedding-3-small",
                             string chromaUrl = "http://localhost:8000")
         {
-            // Create AI kernel
-            _kernel = Kernel.CreateBuilder()
-                .AddOpenAIEmbeddingGenerator(embeddingModel, openAiKey)
-                .Build();
+            _encoder = new EmbeddingClient(embeddingModel, openAiKey);
 
             // Create database connection to ChromaDB
             _store = new ChromaMemoryStore(chromaUrl);
@@ -47,15 +42,14 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
                 string documentId = Guid.NewGuid().ToString();
 
                 // Convert text to numbers (embeddings) using AI
-                var embedding = await _kernel.GetRequiredService<IEmbeddingGenerator<string, Embedding<float>>>()
-                    .GenerateAsync(document);
+                var embedding = await _encoder.GenerateEmbeddingAsync(document);
 
                 // Create a record to store in the database
                 var record = MemoryRecord.LocalRecord(
                     id: documentId,
                     text: document,
                     description: sourceFileName != null ? $"From: {sourceFileName}" : null,
-                    embedding: embedding.Vector);
+                    embedding: embedding.Value.ToFloats());
 
                 // Save to database (collection created automatically if it doesn't exist)
                 await _store.UpsertAsync(_collection, record);
@@ -66,28 +60,14 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
         {
 
             // Convert the search question to vector (embeddings)
-            var questionEmbedding = await _kernel.GetRequiredService<IEmbeddingGenerator<string, Embedding<float>>>()
-                .GenerateAsync(question);
+            var questionEmbedding = await _encoder.GenerateEmbeddingAsync(question);
 
             // Search the database for similar documents
-            var foundDocuments = new List<(MemoryRecord Record, double Score)>();
-
-            var searchResults = _store.GetNearestMatchesAsync(_collection, questionEmbedding.Vector,
-                                limit: maxResults, minRelevanceScore: 0.0, withEmbeddings: false);
-
-            await foreach (var result in searchResults)
-            {
-                foundDocuments.Add(result);
-            }
-
-
-            // Extract just the text from each result
-            var sortedDocuments = new List<string>();
-            foreach (var doc in foundDocuments)
-            {
-                sortedDocuments.Add(doc.Record.Metadata.Text);
-            }
-            return sortedDocuments;
+            var documents = new List<string>();
+            var matches = _store.GetNearestMatchesAsync(_collection, questionEmbedding.Value.ToFloats(),
+                limit: maxResults, minRelevanceScore: 0.0, withEmbeddings: false);
+            await foreach (var match in matches) documents.Add(match.Item1.Metadata.Text);
+            return documents;
         }
 
         public async Task DeleteCollection()
@@ -99,7 +79,6 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
         {
             await _store.DeleteCollectionAsync(_collection);
             await _store.CreateCollectionAsync(_collection);
-            _globalDocumentCounter = 0; // Reset counter when collection is cleared
         }
 
     }

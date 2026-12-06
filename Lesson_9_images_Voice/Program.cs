@@ -1,19 +1,24 @@
-﻿
-//var imgGen = new OpenAI_Img();
-//var imgGen = new GoogleImg();
+using CourseAI;
 
-
-//Console.Write("Enter image prompt >> ");
-//string prompt = Console.ReadLine()!;
-
-//await imgGen.GenerateImageAsync(prompt, "generated11.png");
-//Console.WriteLine("Image created successfully!");
-
-/********************************************/
-
-var voiceGen = new OpenAI_Voice();
-//var voiceGen = new Google_Voice();
-Console.Write("Enter voice prompt >> ");
-string voicePrompt = Console.ReadLine();
-await voiceGen.GenerateVoiceAsync(voicePrompt, "generated12.mp3");   //mp3 - OpenAI
-Console.WriteLine("Voice created successfully!");
+bool image = args.Contains("--image");
+Console.Write(image ? "Image description >> " : "Text to read aloud >> ");
+var prompt = Console.ReadLine();
+if (string.IsNullOrWhiteSpace(prompt)) return;
+if (image)
+{
+    if (CourseModels.Provider == "gemini") await new GoogleImg().GenerateImageAsync(prompt);
+    else if (CourseModels.UseClaude)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Img"));
+        var path = Path.Combine(folder.FullName, $"claude-{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(path, await ClaudeFiles.DrawPng(prompt));
+        Console.WriteLine(path);
+    }
+    else await new OpenAI_Img().GenerateImageAsync(prompt);
+}
+else
+{
+    if (CourseModels.UseClaude)
+        prompt = await new ClaudeChat("Prepare this text for reading aloud, preserving its meaning and language. Return only the narration.").Call(prompt);
+    await new Google_Voice().GenerateVoiceAsync(prompt, $"voice-{Guid.NewGuid():N}.wav");
+}

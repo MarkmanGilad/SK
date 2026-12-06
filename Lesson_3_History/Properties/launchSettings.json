@@ -1,0 +1,19 @@
+{
+  "profiles": {
+    "Default": {
+      "commandName": "Project"
+    },
+    "Claude": {
+      "commandName": "Project",
+      "commandLineArgs": "--claude"
+    },
+    "GPT": {
+      "commandName": "Project",
+      "commandLineArgs": "--gpt"
+    },
+    "Gemini": {
+      "commandName": "Project",
+      "commandLineArgs": "--gemini"
+    }
+  }
+}

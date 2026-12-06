@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 public class Tools1_GPT
 {
@@ -30,13 +30,15 @@ public class Tools1_GPT
             """;
 
         var tools = new DateTimeTools();
-        var gpt = new OpenAI_SDK_Response(model: "gpt-5.2", systemPrompt: systemPrompt);
+        Func<string, string?, Task<string>> call = CourseAI.CourseModels.UseClaude
+            ? new CourseAI.ClaudeChat(systemPrompt).Call
+            : new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt).Call;
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
         Console.Write("Ask your question: ");
         var userQuestion = Console.ReadLine();
 
-        var stepJson = await gpt.Call(userQuestion, schema: stepSchema);
+        var stepJson = await call(userQuestion, stepSchema);
         var step = JsonSerializer.Deserialize<AgentStep>(stepJson, jsonOptions);
 
         if (step is null) return;
@@ -51,7 +53,7 @@ public class Tools1_GPT
         {
             var toolResult = tools.GetDate();
             var message = $"Tool result: {toolResult}. Now return FinalAnswer with the result.";
-            var finalJson = await gpt.Call(message, stepSchema);
+            var finalJson = await call(message, stepSchema);
 
             var finalStep = JsonSerializer.Deserialize<AgentStep>(finalJson, jsonOptions);
 

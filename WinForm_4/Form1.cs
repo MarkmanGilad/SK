@@ -2,7 +2,8 @@ namespace WinForm_4
 {
     public partial class Form1 : Form
     {
-        private readonly Gemini_SDK gemini = new("gemini-2.5-flash");
+        private readonly CourseAI.ClaudeChat? claude = CourseAI.CourseModels.UseClaude ? new() : null;
+        private readonly Gemini_SDK? gemini = CourseAI.CourseModels.UseClaude ? null : new(CourseAI.CourseModels.Gemini);
 
         public Form1()
         {
@@ -48,7 +49,7 @@ namespace WinForm_4
 
             try
             {
-                var response = await gemini.Call(userMessage);
+                var response = claude is null ? await gemini!.Call(userMessage) : await claude.Call(userMessage);
                 AppendMessage("AI", response);
                 lblStatus.Text = "Ready";
             }

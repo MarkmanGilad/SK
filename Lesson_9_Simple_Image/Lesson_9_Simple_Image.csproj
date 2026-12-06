@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Keep the same source runnable with Visual Studio and the single-file CLI. -->
+    <Features>$(Features);FileBasedProgram</Features>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CourseAI/CourseAI.csproj" />
+  </ItemGroup>
+</Project>

@@ -8,19 +8,21 @@ public static class OpenAI_example
     public static async Task Run()
     {
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var openai = new OpenAI_SDK_Response("gpt-5.2");
+        Func<string, string?, Task<string>> call = CourseAI.CourseModels.UseClaude
+            ? new CourseAI.ClaudeChat().Call
+            : new OpenAI_SDK_Response(CourseAI.CourseModels.Gpt).Call;
         var userMessage = "List the 20 countries with the highest population and the population number.";
 
         #region A) No schema - plain text output
-        var oa = await openai.Call(userMessage);
-        Console.WriteLine("\nOA) OpenAI No schema (text):");
+        var oa = await call(userMessage, null);
+        Console.WriteLine("\nOA) No schema (text):");
         Console.WriteLine(oa);
         #endregion
         
         #region B) Schema in prompt only (not strict)
-        var ob = await openai.Call(userMessage + "answer as JSON array like with name and population.");
+        var ob = await call(userMessage + "answer as JSON array like with name and population.", null);
             //" answer as JSON array like [{\"name\":\"...\",\"population\":123}].");
-        Console.WriteLine("\nOB) OpenAI Schema in prompt only (not strict):");
+        Console.WriteLine("\nOB) Schema in prompt only (not strict):");
         Console.WriteLine(ob);
 
         try
@@ -69,8 +71,8 @@ public static class OpenAI_example
             }
             """;
 
-        var oc = await openai.Call(userMessage, strictSchemaOpenAI);
-        Console.WriteLine("\nOC) OpenAI Strict schema (string):");
+        var oc = await call(userMessage, strictSchemaOpenAI);
+        Console.WriteLine("\nOC) Strict schema (string):");
         Console.WriteLine(JsonSerializer.Serialize(JsonDocument.Parse(oc).RootElement, new JsonSerializerOptions { WriteIndented = true }));
 
         try

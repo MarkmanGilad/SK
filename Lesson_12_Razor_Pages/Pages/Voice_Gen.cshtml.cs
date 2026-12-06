@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.SemanticKernel;
-using Microsoft.SemanticKernel.TextToAudio;
-using Microsoft.SemanticKernel.Connectors.OpenAI;
 using DotNetEnv;
 #pragma warning disable SKEXP0010
 #pragma warning disable SKEXP0001
@@ -15,10 +13,8 @@ namespace Lesson_12_Razor_Pages.Pages
         public string UserPrompt { get; set; } = string.Empty;
 
         [BindProperty]
-        public string Voice { get; set; } = "nova";
+        public string Voice { get; set; } = "Kore";
 
-        [BindProperty]
-        public string Format { get; set; } = "mp3";
 
         [BindProperty]
         public float Speed { get; set; } = 1.0f;
@@ -45,48 +41,12 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 IsGenerating = true;
 
-                Env.TraversePath().Load();
-                var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
-
-                if (string.IsNullOrEmpty(OpenAIKey))
-                {
-                    ErrorMessage = "OpenAI API key not found. Please check your .env file.";
-                    return Page();
-                }
-
-                string audioModel = "tts-1";
-                var builder = Kernel.CreateBuilder();
-
-                builder.AddOpenAITextToAudio(
-                    apiKey: OpenAIKey,
-                    modelId: audioModel,
-                    serviceId: "t2a");
-
-                var kernel = builder.Build();
-                var textToAudioService = kernel.GetRequiredService<ITextToAudioService>();
-
-                var audioSettings = new OpenAITextToAudioExecutionSettings
-                {
-                    Voice = Voice,
-                    ResponseFormat = Format,
-                    Speed = Speed
-                };
-
-                var generated = await textToAudioService.GetAudioContentAsync(
-                    text: UserPrompt,
-                    executionSettings: audioSettings,
-                    kernel: kernel);
-
-                var audio = generated;
-                string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                string fileName = $"generated_voice_{timestamp}.{Format}";
-                string fullPath = Path.Combine("wwwroot", "audio", fileName);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-
-                byte[] audioBytes = audio.Data.Value.ToArray();
-                await System.IO.File.WriteAllBytesAsync(fullPath, audioBytes);
-
+                var narration = UserPrompt;
+                if (CourseAI.CourseModels.UseClaude)
+                    narration = await new CourseAI.ClaudeChat("Prepare this text for reading aloud. Retain its language and meaning. Return only the narration.").Call(narration);
+                var renderer = new Google_Voice(outputFolder: Path.Combine("wwwroot", "audio"));
+                var fileName = $"generated_voice_{Guid.NewGuid():N}.wav";
+                await renderer.GenerateVoiceAsync(narration, fileName, Voice, $"Speak at {Speed}x normal speed.");
                 GeneratedAudioPath = $"/audio/{fileName}";
                 SuccessMessage = $"Audio generated successfully! Prompt: \"{UserPrompt}\"";
                 IsGenerating = false;

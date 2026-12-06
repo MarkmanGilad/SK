@@ -8,8 +8,8 @@ public class OpenAI_Embeddings
 
     public OpenAI_Embeddings()
     {
-        Env.TraversePath().Load();
-        string openAiKey = Environment.GetEnvironmentVariable("OpenAIKey")!;
+        Env.NoClobber().TraversePath().Load();
+        string openAiKey = CourseAI.CourseModels.OpenAIKey!;
 
         _embeddingClient = new EmbeddingClient(_embeddingModel, openAiKey);
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.ML.Tokenizers; // install using NuGet package: Microsoft.ML.Tokenizers
@@ -9,7 +9,7 @@ namespace Lesson_1_intro
 {
     public class Tokens
     {
-        private readonly Tokenizer _tokenizer = TiktokenTokenizer.CreateForModel("gpt-4o");
+        private readonly Tokenizer _tokenizer = TiktokenTokenizer.CreateForEncoding("o200k_base");
 
         public void RunDemo()
         {

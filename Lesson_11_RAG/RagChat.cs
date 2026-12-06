@@ -1,4 +1,4 @@
-﻿#pragma warning disable OPENAI001
+#pragma warning disable OPENAI001
 using OpenAI.Responses;
 using System.Text.Json;
 
@@ -34,65 +34,32 @@ public class RagChat
             functionDescription: "Search the Pinecone vector database and return relevant document chunks");
 
         _openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { pineconeTool });
     }
 
     public async Task<string> GetAnswer(string question)
     {
-        const int maxSteps = 5;
-
+        const int maxRounds = 5;
         var response = await _openai.Call(question);
-
-        for (int step = 0; step < maxSteps; step++)
+        for (int round = 1; round <= maxRounds; round++)
         {
-            int count = 0;
-            var toolOutputs = new List<ResponseItem>();
-
+            var outputs = new List<ResponseItem>();
             foreach (var item in response.OutputItems)
             {
-                if (item is FunctionCallResponseItem call)
+                if (item is not FunctionCallResponseItem call) continue;
+                string result = "Unknown tool: " + call.FunctionName;
+                if (call.FunctionName == "PineconeSearch")
                 {
-                    count++;
-                    //var call = (FunctionCallResponseItem)item;
-                    string toolResult;
-
-                    if (call.FunctionName == "PineconeSearch")
-                    {
-                        var argsStr = call.FunctionArguments.ToString();
-                        var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(argsStr);
-                        string searchQuestion = args["question"].GetString();
-                        
-                        var docs = await _pineconeClient.Search(searchQuestion, 4);
-                        toolResult = string.Join("\n\n", docs);
-                    }
-                    else
-                    {
-                        toolResult = "Unknown tool: " + call.FunctionName;
-                    }
-
-                    toolOutputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, toolResult));
+                    string query = call.FunctionArguments.ToObjectFromJson<Dictionary<string, string>>()!["question"];
+                    result = string.Join("\n\n", await _pineconeClient.Search(query, 4));
                 }
+                outputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, result));
             }
-
-            if (count == 0)
-            {
-                return response.GetOutputText();
-            }
-
-            if (step == maxSteps - 1)
-            {
-                toolOutputs.Add(ResponseItem.CreateUserMessageItem(
-                    "Max tool steps reached. No more tool calls are allowed. Reply normally with your best final answer using the information you already have."));
-
-                response = await _openai.Call(toolOutputs);
-                return response.GetOutputText();
-            }
-
-            response = await _openai.Call(toolOutputs);
+            if (outputs.Count == 0) break;
+            response = await _openai.Call(outputs, allowMoreTools: round < maxRounds);
         }
-
-        return "Max iterations reached.";
+        return response.GetOutputText();
     }
 }

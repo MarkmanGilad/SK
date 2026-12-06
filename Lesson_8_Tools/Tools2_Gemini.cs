@@ -34,7 +34,7 @@ public class Tools2_Gemini
             Required = new List<string> { "thought", "action", "input" }
         };
 
-        var gemini = new Gemini_SDK(model: "gemini-2.5-flash", systemPrompt: systemPrompt);
+        var gemini = new Gemini_SDK(model: CourseAI.CourseModels.Gemini, systemPrompt: systemPrompt);
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var tools = new DateTimeTools();
 
@@ -48,13 +48,7 @@ public class Tools2_Gemini
         for (int i = 0; i < maxSteps; i++)
         {
             if (i == maxSteps - 1)
-            {
-                message = """
-                    Max tool steps reached. No more tool calls are allowed. 
-                    Return Action="FinalAnswer" and fill Input with your best final answer using the information you already have. 
-                    If the answer is incomplete, say what is missing.";
-                    """;
-            }
+                message += "\nThis is the final round. Return FinalAnswer using the results above.";
 
             var stepJson = await gemini.Call(message, stepSchema);
             var step = JsonSerializer.Deserialize<AgentStep>(stepJson, jsonOptions);
@@ -66,19 +60,13 @@ public class Tools2_Gemini
                 return;
             }
 
+            if (i == maxSteps - 1) break;
             if (step.Action == "GetDate")
-            {
-                var toolResult = tools.GetDate();
-                message = $"Tool result: {toolResult}. If you still need information choose a tool, otherwise return FinalAnswer.";
-                continue;
-            }
-
-            if (step.Action == "GetTime")
-            {
-                var toolResult = tools.GetTime();
-                message = $"Tool result: {toolResult}. If you still need information choose a tool, otherwise return FinalAnswer.";
-                continue;
-            }
+                message = "Tool result: " + tools.GetDate();
+            else if (step.Action == "GetTime")
+                message = "Tool result: " + tools.GetTime();
+            else
+                message = "Unknown action. Choose GetDate, GetTime or FinalAnswer.";
         }
         Console.WriteLine("Max iterations reached without FinalAnswer.");
     }

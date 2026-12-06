@@ -12,7 +12,7 @@ public class OpenAI_Tools
 
     public OpenAI_Tools(string model, string? systemPrompt = null, List<ResponseTool>? tools = null, string? schema = null)
     {
-        var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
+        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         this.model = model;
         this.systemPrompt = systemPrompt;
@@ -26,14 +26,14 @@ public class OpenAI_Tools
         return Call(newItems);
     }
 
-    public async Task<ResponseResult> Call(List<ResponseItem> newItems)
+    public async Task<ResponseResult> Call(List<ResponseItem> newItems, bool allowMoreTools = true)
     {
         foreach (var item in newItems)
         {
             history.Add(item);
         }
 
-        var config = CreateConfig();
+        var config = CreateConfig(allowMoreTools);
 
         ResponseResult response = await GPTModel.CreateResponseAsync(config);
 
@@ -45,7 +45,7 @@ public class OpenAI_Tools
         return response;
     }
 
-    private CreateResponseOptions CreateConfig()
+    private CreateResponseOptions CreateConfig(bool allowMoreTools)
     {
         var config = new CreateResponseOptions
         {
@@ -58,7 +58,7 @@ public class OpenAI_Tools
             config.InputItems.Add(item);
         }
 
-        if (tools is not null)
+        if (allowMoreTools && tools is not null)
         {
             foreach (var tool in tools)
             {

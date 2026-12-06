@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Default": {
+      "commandName": "Project"
+    },
+    "Claude": {
+      "commandName": "Project",
+      "commandLineArgs": "--claude"
+    }
+  }
+}

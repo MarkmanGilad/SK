@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using DotNetEnv;
 
@@ -9,9 +9,9 @@ namespace Lesson_1_intro
     {
         public static async Task<string> Call()
         {
-            Env.TraversePath().Load();
-            var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
-            string model = "gpt-5-mini";
+            Env.NoClobber().TraversePath().Load();
+            var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
+            string model = CourseAI.CourseModels.Gpt;
 
             // User prompt message
             Console.Write("You (OpenAI_Http) >> ");
@@ -22,21 +22,10 @@ namespace Lesson_1_intro
             httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {OpenAIKey}");
 
             // Build the API URL
-            var url = "https://api.openai.com/v1/chat/completions";
+            var url = "https://api.openai.com/v1/responses";
 
             // Create the request payload
-            var payload = new
-            {
-                model,
-                messages = new[]
-                {
-                    new
-                    {
-                        role = "user",
-                        content = userMessage
-                    }
-                }
-            };
+            var payload = new { model, input = userMessage };
 
             // Send the HTTP request
             var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
@@ -45,14 +34,13 @@ namespace Lesson_1_intro
 
             // Parse the response
             var json = await response.Content.ReadAsStringAsync();
-            var result = JsonDocument.Parse(json);
-            var completion = result.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString();
-
-            return completion;
+            using var result = JsonDocument.Parse(json);
+            var text = result.RootElement.GetProperty("output").EnumerateArray()
+                .Where(item => item.GetProperty("type").GetString() == "message")
+                .SelectMany(item => item.GetProperty("content").EnumerateArray())
+                .Where(part => part.GetProperty("type").GetString() == "output_text")
+                .Select(part => part.GetProperty("text").GetString());
+            return string.Concat(text);
         }
     }
 }

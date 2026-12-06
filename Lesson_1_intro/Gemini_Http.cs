@@ -1,4 +1,4 @@
-﻿using DotNetEnv;
+using DotNetEnv;
 using System.Text;
 using System.Text.Json;
 
@@ -8,9 +8,9 @@ namespace Lesson_1_intro
     {
         public static async Task<string> Call()
         {
-            Env.TraversePath().Load();
-            var GeminiAPIKey = Environment.GetEnvironmentVariable("GeminiAPIKey");
-            string model = "gemini-2.5-flash";
+            Env.NoClobber().TraversePath().Load();
+            var GeminiAPIKey = CourseAI.CourseModels.GeminiKey;
+            string model = CourseAI.CourseModels.Gemini;
 
             // User prompt message
             Console.Write("You (Gemini_Http) >> ");
@@ -19,9 +19,11 @@ namespace Lesson_1_intro
             // Create HTTP client
             using var httpClient = new HttpClient();
 
+            httpClient.DefaultRequestHeaders.Add("x-goog-api-key", GeminiAPIKey);
+
             // Build the API URL
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:" +
-                $"generateContent?key={GeminiAPIKey}";
+                "generateContent";
 
             // Create the request payload
             var payload = new

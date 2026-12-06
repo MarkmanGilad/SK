@@ -20,7 +20,7 @@ public class OpenAI_Tools
         List<ResponseTool>? tools = null,
         string? schema = null)
     {
-        var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
+        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
         FileModel = new OpenAIFileClient(OpenAIKey);
         VectorStoreModel = new VectorStoreClient(OpenAIKey);
@@ -111,6 +111,19 @@ public class OpenAI_Tools
             });
 
         return vectorStore.Value.Id;
+    }
+
+    public async Task WaitForIndex(string storeId, string fileId)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        while (true)
+        {
+            var file = await VectorStoreModel.GetVectorStoreFileAsync(storeId, fileId, timeout.Token);
+            if (file.Value.Status == VectorStoreFileStatus.Completed) return;
+            if (file.Value.Status != VectorStoreFileStatus.InProgress)
+                throw new InvalidOperationException($"PDF indexing ended with status {file.Value.Status}.");
+            await Task.Delay(1000, timeout.Token);
+        }
     }
 
     public async Task DeleteVectorStore(string vectorStoreId)

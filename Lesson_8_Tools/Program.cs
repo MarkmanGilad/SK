@@ -1,12 +1,15 @@
-﻿using DotNetEnv;
+using CourseAI;
 
-Env.TraversePath().Load();
-
-//var tool_example = new Tools1_GPT();  // one tool call, no agent loop
-//var tool_example = new Tools1_Gemini(); // one tool call, no agent loop
-//var tool_example = new Tools2_GPT(); // multiple tool calls with agent loop
-//var tool_example = new Tools2_Gemini(); // multiple tool calls with agent loop
-var tool_example = new Tools3_GPT(); // Real Tools
-//var tool_example = new Tools3_Gemini(); // Real Tools
-
-await tool_example.Run();
+if (CourseModels.UseClaude) await ClaudeTools.Run(args);
+else if (args.Contains("--one-step"))
+{
+    if (CourseModels.Provider == "gpt") await new Tools1_GPT().Run();
+    else await new Tools1_Gemini().Run();
+}
+else if (args.Contains("--multi-step"))
+{
+    if (CourseModels.Provider == "gpt") await new Tools2_GPT().Run();
+    else await new Tools2_Gemini().Run();
+}
+else if (CourseModels.Provider == "gpt") await new Tools3_GPT().Run();
+else await new Tools3_Gemini().Run();

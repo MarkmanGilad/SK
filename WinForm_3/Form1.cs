@@ -2,6 +2,7 @@ namespace WinForm_3
 {
     public partial class Form1 : Form
     {
+        private CourseAI.ClaudeChat? _claude;
         private Gemini_SDK? _gemini;
         private OpenAI_SDK_Response? _openAi;
         private string _activeProvider = string.Empty;
@@ -11,8 +12,8 @@ namespace WinForm_3
         {
             InitializeComponent();
             txtInput.KeyDown += TxtInput_KeyDown;
-            cmbProvider.Items.AddRange(["Gemini", "OpenAI"]);
-            cmbProvider.SelectedIndex = 0;
+            cmbProvider.Items.AddRange(["Gemini", "OpenAI", "Claude"]);
+            cmbProvider.SelectedItem = CourseAI.CourseModels.UseClaude ? "Claude" : "Gemini";
         }
 
         private async void TxtInput_KeyDown(object? sender, KeyEventArgs e)
@@ -32,6 +33,7 @@ namespace WinForm_3
             rtbChat.Clear();
             _gemini?.ClearHistory();
             _openAi?.ClearHistory();
+            _claude?.ClearHistory();
             lblStatus.Text = "Ready";
         }
 
@@ -48,10 +50,14 @@ namespace WinForm_3
             {
                 EnsureServices();
 
-                var aiName = _activeProvider == "OpenAI" ? "OpenAI" : "Gemini";
+                var aiName = _activeProvider;
                 StartAssistantMessage(aiName, Color.DarkGreen);
 
-                if (_activeProvider == "OpenAI")
+                if (_activeProvider == "Claude")
+                {
+                    await foreach (var chunk in _claude!.CallStream(userMessage)) AppendAssistantChunk(chunk);
+                }
+                else if (_activeProvider == "OpenAI")
                 {
                     await foreach (var chunk in _openAi!.CallStream(userMessage))
                     {
@@ -92,13 +98,14 @@ namespace WinForm_3
             _activeProvider = provider;
             _activeSystemPrompt = systemPrompt;
 
-            if (provider == "OpenAI")
+            if (provider == "Claude") _claude = new CourseAI.ClaudeChat(systemPrompt);
+            else if (provider == "OpenAI")
             {
-                _openAi = new OpenAI_SDK_Response("gpt-5.2", systemPrompt);
+                _openAi = new OpenAI_SDK_Response(CourseAI.CourseModels.Gpt, systemPrompt);
             }
             else
             {
-                _gemini = new Gemini_SDK("gemini-2.5-flash", systemPrompt);
+                _gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini, systemPrompt);
             }
         }
 

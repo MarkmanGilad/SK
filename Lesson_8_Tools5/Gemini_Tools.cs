@@ -17,7 +17,7 @@ public class Gemini_Tools
 
     public Gemini_Tools(string model, string? systemPrompt = null, List<Tool>? tools = null)
     {
-        GeminiModel = new Client();
+        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
         Model = model;
         this.systemPrompt = systemPrompt;
         this.tools = tools;
@@ -33,27 +33,24 @@ public class Gemini_Tools
         return Call(newItems);
     }
 
-    public async Task<GenerateContentResponse> Call(List<Content> newItems)
+    public async Task<GenerateContentResponse> Call(List<Content> newItems, bool allowMoreTools = true)
     {
         foreach (var item in newItems)
         {
             history.Add(item);
         }
 
-        var config = CreateConfig();
+        var config = CreateConfig(allowMoreTools);
 
         var response = await GeminiModel.Models.GenerateContentAsync(model: Model, contents: history, config: config);
-
-        // Save assistant text (tool flow will be handled by caller)
-        if (response.Candidates.Count > 0 && response.Candidates[0].Content is not null)
-        {
-            history.Add(response.Candidates[0].Content);
-        }
-
+        var candidate = response.Candidates?.FirstOrDefault();
+        if (candidate?.Content?.Parts == null)
+            throw new InvalidOperationException("Gemini returned no answer. " + response.PromptFeedback?.BlockReason);
+        history.Add(candidate.Content);
         return response;
     }
 
-    private GenerateContentConfig CreateConfig()
+    private GenerateContentConfig CreateConfig(bool allowMoreTools)
     {
         var config = new GenerateContentConfig();
 
@@ -62,7 +59,7 @@ public class Gemini_Tools
             config.SystemInstruction = new Content { Parts = [ new Part { Text = systemPrompt } ] };
         }
 
-        if (tools is not null)
+        if (allowMoreTools && tools is not null)
         {
             config.Tools = tools;
             config.ToolConfig = new ToolConfig

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
-using Microsoft.SemanticKernel.Connectors.OpenAI;
 using DotNetEnv;
 using UglyToad.PdfPig;  //install NuGet pdfpig
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
@@ -28,23 +27,6 @@ namespace Lesson_12_Razor_Pages.Pages
         public string? ErrorMessage { get; set; }
         public string? SuccessMessage { get; set; }
         public bool IsSummarizing { get; set; }
-
-        private readonly Kernel _kernel;
-        private readonly IChatCompletionService _chat;
-        private readonly OpenAIPromptExecutionSettings _settings;
-
-        public SummarizationModel()
-        {
-            Env.TraversePath().Load();
-            var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
-            string modelId = "gpt-4.1-mini";
-
-            var builder = Kernel.CreateBuilder();
-            builder.AddOpenAIChatCompletion(apiKey: OpenAIKey, modelId: modelId, serviceId: "chat");
-            _kernel = builder.Build();
-            _chat = _kernel.GetRequiredService<IChatCompletionService>();
-            _settings = new OpenAIPromptExecutionSettings { Temperature = 0.2 };
-        }
 
         public void OnGet()
         {
@@ -133,8 +115,7 @@ namespace Lesson_12_Razor_Pages.Pages
                     """;
             var h = new ChatHistory(mapSystem);
             h.AddUserMessage(text);
-            var r = await _chat.GetChatMessageContentAsync(h, _settings, _kernel);
-            return r.Content ?? string.Empty;
+            return await PageChat.Answer(h);
         }
 
         private static List<string> ExtractPages(string path)
@@ -195,8 +176,7 @@ namespace Lesson_12_Razor_Pages.Pages
 
             var history = new ChatHistory(reduceSystem);
             history.AddUserMessage(string.Join("\n\n---\n\n", parts));
-            var reply = await _chat.GetChatMessageContentAsync(history, _settings, _kernel);
-            return reply.Content ?? string.Empty;
+            return await PageChat.Answer(history);
         }
     }
 }

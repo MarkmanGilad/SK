@@ -6,7 +6,7 @@ public class GPT_Create_Image
 {
     public async Task Run()
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
         var systemPrompt = """
                 You may use the image generation tool to create images from the user's description.
@@ -14,10 +14,10 @@ public class GPT_Create_Image
                 After creating an image, always return a short text describing what you created.
                 """;
 
-        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: "gpt-image-1");
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { imageGenerationTool });
 
@@ -27,6 +27,6 @@ public class GPT_Create_Image
         var response = await openai.Call(createPrompt);
 
         Console.WriteLine($"\n{response.GetOutputText()}\n");
-        //Console.WriteLine("If an image was created, it was saved to the Img folder.");
+        Console.WriteLine("If an image was created, it was saved to the Img folder.");
     }
 }

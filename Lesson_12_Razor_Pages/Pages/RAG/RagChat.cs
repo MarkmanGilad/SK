@@ -6,19 +6,12 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
     public class RagChat
     {
         private readonly ChromaClient _chromaClient;
-        private readonly IChatCompletionService _chatService;
 
         public RagChat(string openAiKey, string collectionName = "rag_documents")
         {
             // Initialize vector search
             _chromaClient = new ChromaClient(openAiKey, collectionName);
 
-            // Initialize chat service
-            var kernel = Kernel.CreateBuilder()
-                .AddOpenAIChatCompletion("gpt-4.1-mini", openAiKey)
-                .Build();
-
-            _chatService = kernel.GetRequiredService<IChatCompletionService>();
         }
 
         public async Task<string> GetAnswer(string question, ChatHistory history)
@@ -73,10 +66,9 @@ namespace Lesson_12_Razor_Pages.Pages.RAG
             tempHistory.AddUserMessage(ragPrompt);
 
             // Step 6: Get AI response using the temp history
-            var response = await _chatService.GetChatMessageContentAsync(tempHistory);
+            var answer = await PageChat.Answer(tempHistory);
 
             // Step 7: Add AI response to the main history
-            var answer = response.Content ?? "I couldn't generate an answer.";
             history.AddAssistantMessage(answer);
             
             return answer;

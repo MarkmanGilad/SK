@@ -7,7 +7,7 @@ public class GPT_server_tools
 {
     public async Task Run()
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
         var systemPrompt = """
                 You may use the OpenAI server web search tool when needed.
@@ -17,7 +17,7 @@ public class GPT_server_tools
         var webSearchTool = ResponseTool.CreateWebSearchTool();
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { webSearchTool });
 

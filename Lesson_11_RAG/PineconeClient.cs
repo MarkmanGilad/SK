@@ -13,8 +13,10 @@ public class PineconeClient
 
     public PineconeClient()
     {
-        Env.TraversePath().Load();
-        _pinecodeApiKey = Environment.GetEnvironmentVariable("PINECODE_API")!;
+        Env.NoClobber().TraversePath().Load();
+        _pinecodeApiKey = Environment.GetEnvironmentVariable("PINECONE_API_KEY")
+            ?? Environment.GetEnvironmentVariable("PINECODE_API")
+            ?? throw new InvalidOperationException("Set PINECONE_API_KEY for this example.");
     }
 
     public async Task AddDocuments(List<string> documents)

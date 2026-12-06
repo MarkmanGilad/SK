@@ -1,4 +1,4 @@
-﻿#pragma warning disable OPENAI001
+#pragma warning disable OPENAI001
 using OpenAI.Responses;
 
 public class RagChat
@@ -22,7 +22,7 @@ public class RagChat
         }
 
         _openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: tools);
     }

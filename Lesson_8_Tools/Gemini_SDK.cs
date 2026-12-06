@@ -10,7 +10,7 @@ public class Gemini_SDK
 
     public Gemini_SDK(string model, string? systemPrompt = null)
     {
-        GeminiModel = new Client();
+        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
         Model = model;
         this.systemPrompt = systemPrompt;
     }

@@ -1,6 +1,6 @@
-﻿# 🤖 AI Programming – Hishtalmot Branch
+# 🤖 AI Programming – Hishtalmot2027
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/)
 [![OpenAI SDK](https://img.shields.io/badge/OpenAI-SDK-412991?logo=openai&logoColor=white)](https://github.com/openai/openai-dotnet)
 [![Gemini SDK](https://img.shields.io/badge/Google-Gemini%20SDK-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Razor Pages](https://img.shields.io/badge/ASP.NET-Razor%20Pages-blueviolet)](https://learn.microsoft.com/aspnet/core/razor-pages/)
@@ -10,17 +10,36 @@ Created by **[Gilad Markman](https://webprogramming.azurewebsites.net/)**
 ---
 
 <a id="overview"></a>
+## הרצה ראשונה ב־Visual Studio
+
+1. פותחים את **SK.sln** ב־**Visual Studio 2026** עם **.NET 10 SDK**. בכיתה מתקינים את עומס העבודה **.NET desktop development**. דוגמת Razor דורשת גם **ASP.NET and web development**.
+2. יוצרים פעם אחת קובץ `.env` ליד `SK.sln` לפי `.env_example`. ממלאים רק את מפתח הספק שבוחרים.
+3. לוחצים בלחצן הימני על **Lesson_1_intro**, בוחרים **Set as Startup Project**, בוחרים **GPT**, **Claude** או **Gemini** ליד החץ הירוק ולוחצים **F5**. מקלידים הודעה בחלון ה־Console.
+4. לדוגמת סוכן מפעיל כלים בוחרים ב־**Lesson_8_MCP**. מריצים את אותה שאלה עם GPT או Claude. ספק המודל קורא לשרת התיעוד של OpenAI. צריך רק מפתח של המודל שנבחר. [דוגמת MCP](Lesson_8_MCP/README.md)
+
+**תמונות ותרשימים.** הפרויקטים `Lesson_9_Simple_Image` ו־`Lesson_8_Python_Plot` רצים ב־F5 ומציגים את נתיב הקובץ. GPT יוצר תמונה עם כלי יצירת התמונות ותרשים עם Code Interpreter. הכלי של Claude מריץ Pillow או matplotlib על שרתי Anthropic ושומר PNG. הרצת התרשים אינה דורשת התקנת Python בכיתה.
+
+**קול, Embeddings ומסמכים.** בדוגמת הקול Claude מכין קריינות ו־Gemini TTS מפיק WAV, ולכן במסלול זה דרושים שני מפתחות. בשיעורי הדמיון והחיפוש נשמר אותו מקודד OpenAI כדי לשמור על תאימות לאינדקס. Claude מסביר את מדדי הדמיון או משתמש בתוצאות החיפוש. בשיעור ה־PDF המתארח אצל הספק, GPT מחפש במסמכים דרך File Search ו־Claude מקבל את המסמך בשיחה.
+
+ברירות המחדל למודלים והגדרות המפתחות נמצאות ב־[CourseModels.cs](CourseAI/CourseModels.cs). ב־WinForms וב־Razor אפשר להגדיר `COURSE_PROVIDER=claude` בקובץ `.env`.
+
+### לולאת כלים לפי תיעוד הספקים
+
+- **GPT Responses.** בשיעור הכלים היישום עובר על כל הבקשות לפונקציות C#, מפעיל כל פונקציה ושולח את התוצאות יחד עם מזהי הקריאות. הוא שומר את פריטי הפלט המקוריים בהיסטוריה לסבב הבא. [OpenAI Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+- **Gemini.** הדוגמאות הקיימות ממשיכות להשתמש ב־`GenerateContentAsync`. הן שומרות את הודעת המודל המלאה ומחזירות את שם הפונקציה ואת המזהה שהתקבל. Google ממשיכה לתמוך בממשק זה וממליצה על Interactions API לפיתוח חדש. [מדריך המעבר של Google](https://ai.google.dev/gemini-api/docs/migrate-to-interactions)
+- **Claude.** בדוגמאות השיחה משתמשים ב־SDK הרשמי וב־`AsIChatClient`. בפרויקט ה־MCP משתמשים ישירות ב־Messages ובכלי החיפוש שמופעל אצל הספק. [Anthropic C# SDK](https://platform.claude.com/docs/en/api/sdks/csharp) · [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)
+
 ## 📋 Overview
 
-This branch is a step-by-step, hands-on course covering how to call modern LLMs from **.NET 8** using the official vendor SDKs:
+This branch is a step-by-step, hands-on course covering how to call modern LLMs from **.NET 10** using the official vendor SDKs:
 
-- **OpenAI .NET SDK** (Chat Completions + the new **Responses API**)
+- **OpenAI .NET SDK** (**Responses API**)
 - **Google Gemini .NET SDK**
 
 Each lesson is a standalone console app (or WinForms / Razor Pages app) that isolates a single concept — stateless calls, history, prompting, streaming, structured output, tool calling, image & voice generation, embeddings, and RAG.
 
 > **Note:** The repository is named **SK** because the `main` branch is built around **Microsoft Semantic Kernel**.
-> This **`Hishtalmot`** branch takes a different path: after the first lesson, it uses the **OpenAI SDK** and **Google Gemini SDK** directly — no Semantic Kernel wrapper — to keep things closer to the raw model APIs.
+
 
 ---
 
@@ -67,8 +86,8 @@ Watch the full step-by-step tutorial on YouTube:
 <a id="tech-stack"></a>
 ## 🧰 Tech Stack
 
-- **.NET 8**, C# 12
-- **OpenAI SDK** – chat, responses, embeddings, images, TTS
+- **.NET 10**, C# 14
+- **OpenAI SDK** – Responses, hosted tools, images and embeddings
 - **Google Gemini SDK** – chat, embeddings, image generation
 - **DotNetEnv** – `.env` loading for API keys
 - **Tavily API** – web search tool
@@ -80,32 +99,12 @@ Watch the full step-by-step tutorial on YouTube:
 <a id="getting-started"></a>
 ## 🚀 Getting Started
 
-```powershell
-git clone https://github.com/MarkmanGilad/SK.git
-cd SK
-git checkout Hishtalmot
-```
-
-Open `SK.sln` in Visual Studio 2022/2026, set the lesson you want to run as the **Startup Project**, and press F5.
+Open SK.sln from the Hishtalmot2027 checkout in Visual Studio 2026 and choose a startup project.
 
 <a id="environment-setup"></a>
-## 🔐 Environment Setup
+## Environment setup
 
-> ⚠️ **If a `.env` file already exists in the repo root, delete it first and create a fresh one** from `.env_example`. This avoids stale or mismatched keys from a previous setup.
-
-Copy `.env_example` to `.env` in the repo root and fill in your keys:
-
-```
-OpenAIKey=sk-...
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=...
-TAVILY_API_KEY=...
-PINECONE_API_KEY=...
-```
-
-The projects use `DotNetEnv` with `Env.TraversePath().Load()`, so any `.env` up the folder tree will be picked up.
-
----
+Copy .env_example to .env beside SK.sln if you need a local settings file. Use OPENAI_API_KEY, ANTHROPIC_API_KEY or GOOGLE_API_KEY for the corresponding provider. Configure Tavily or Pinecone only for lessons using these services.
 
 <a id="lessons"></a>
 ## 📖 Lessons
@@ -115,17 +114,17 @@ The projects use `DotNetEnv` with `Env.TraversePath().Load()`, so any `.env` up 
 First contact with the models. Shows **multiple ways** of making the same call so you can compare them side-by-side:
 
 - `OpenAI_Http.cs` – raw `HttpClient` call to the OpenAI REST endpoint
-- `OpenAI_SDK.cs` – same call via the **OpenAI SDK** (Chat Completions)
+
 - `OpenAI_SDK_Response.cs` – using the newer **Responses API**
-- `OpenAI_SK.cs` – for comparison, using **Semantic Kernel**
-- `Gemini_Http.cs` / `Gemini_SDK.cs` / `Gemini_SK.cs` – the same three flavors for Google Gemini
+
+- `Gemini_Http.cs` / `Gemini_SDK.cs` and `ClaudeIntro.cs` show HTTP and SDK access.
 - `Tokens.cs` – tokenizer demo (counting tokens)
 
-> This is the only lesson that still shows the SK flavor. From Lesson 2 onward the branch sticks to the vendor SDKs.
+
 
 <a id="lesson-2"></a>
 ### 🎯 Lesson 2 – Stateless Calls (`Lesson_2_StateLess`)
-Demonstrates that a plain completion call has **no memory**. Each request is independent — the model does not remember previous turns. Separate files for OpenAI Chat Completions, OpenAI Responses, and Gemini.
+Demonstrates that a plain completion call has **no memory**. Each request is independent — the model does not remember previous turns. Separate files for OpenAI Responses, Claude Messages, and Gemini.
 
 <a id="lesson-3"></a>
 ### 💬 Lesson 3 – Chat History (`Lesson_3_History`)
@@ -168,8 +167,8 @@ Tool calling is split across several sub-projects, each one adding capability:
 Multimodal generation.
 
 - **`Lesson_9_images_Voice`** – first pass:
-  - `OpenAI_Img.cs` – DALL·E / `gpt-image` image generation
-  - `OpenAI_Voice.cs` – OpenAI **TTS** (text-to-speech)
+  - `OpenAI_Img.cs` – `gpt-image` image generation
+  - Claude can prepare narration before Gemini TTS renders the WAV file.
   - `Google_img.cs` / `Google_Voice.cs` – equivalents on Gemini
 - **`Lesson_9_images_Voice_2`** – refined version focused on **image create & edit** workflows, split into separate files:
   - `GPT_Create_Image.cs`, `GPT_Edit_Image.cs`
@@ -195,16 +194,16 @@ Generating **text embeddings** with `OpenAI_Embeddings.cs`, computing cosine sim
 ### 🌐 Lesson 12 – Razor Pages UI (`Lesson_12_Razor_Pages`)
 Wraps the previous concepts in an **ASP.NET Core Razor Pages** web app with session state (`AddSession`, `UseSession`) so the chat history survives across requests.
 
-> **Note:** this Razor Pages project is still based on the **Semantic Kernel** code from the `main` branch — it hasn't been ported to the OpenAI / Gemini SDK style used by the rest of this branch yet.
+Razor pages use GPT Responses or Claude Messages for conversation, summarization and document answers.
 
 <a id="winforms"></a>
 ### 🖥️ WinForm Projects
 Desktop front-ends that reuse the same SDK wrappers from the lessons:
 
-- **`WinForm_1`** – basic chat form with OpenAI Chat + Responses + Gemini backends
-- **`WinForm_2`** – Gemini-only chat UI
-- **`WinForm_3`** – OpenAI Responses-based chat
-- **`WinForm_4`** – combined OpenAI + Gemini chat UI
+- **`WinForm_1`** – basic chat form with GPT Responses or Claude
+- **`WinForm_2`** – Gemini or Claude chat UI
+- **`WinForm_3`** – streaming with GPT Responses, Claude or Gemini
+- **`WinForm_4`** – Gemini or Claude chat UI
 
 ---
 

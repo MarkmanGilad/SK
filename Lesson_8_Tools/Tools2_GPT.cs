@@ -30,7 +30,9 @@ public class Tools2_GPT
             }
             """;
 
-        var gpt = new OpenAI_SDK_Response(model: "gpt-5.2", systemPrompt: systemPrompt);
+        Func<string, string?, Task<string>> call = CourseAI.CourseModels.UseClaude
+            ? new CourseAI.ClaudeChat(systemPrompt).Call
+            : new OpenAI_SDK_Response(model: CourseAI.CourseModels.Gpt, systemPrompt: systemPrompt).Call;
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var tools = new DateTimeTools();
 
@@ -44,11 +46,9 @@ public class Tools2_GPT
         for (int i = 0; i < maxSteps; i++)
         {
             if (i == maxSteps - 1)
-            {
-                message = "Max tool steps reached. No more tool calls are allowed. Return Action=\"FinalAnswer\" and fill Input with your best final answer using the information you already have. If the answer is incomplete, say what is missing.";
-            }
+                message += "\nThis is the final round. Return FinalAnswer using the results above.";
 
-            var stepJson = await gpt.Call(message, schema: stepSchema);
+            var stepJson = await call(message, stepSchema);
             var step = JsonSerializer.Deserialize<AgentStep>(stepJson, jsonOptions);
             if (step is null) return;
 
@@ -58,19 +58,13 @@ public class Tools2_GPT
                 return;
             }
 
+            if (i == maxSteps - 1) break;
             if (step.Action == "GetDate")
-            {
-                var toolResult = tools.GetDate();
-                message = $"Tool result: {toolResult}. If you still need information choose a tool, otherwise return FinalAnswer.";
-                continue;
-            }
-
-            if (step.Action == "GetTime")
-            {
-                var toolResult = tools.GetTime();
-                message = $"Tool result: {toolResult}. If you still need information choose a tool, otherwise return FinalAnswer.";
-                continue;
-            }
+                message = "Tool result: " + tools.GetDate();
+            else if (step.Action == "GetTime")
+                message = "Tool result: " + tools.GetTime();
+            else
+                message = "Unknown action. Choose GetDate, GetTime or FinalAnswer.";
         }
 
         Console.WriteLine("Max iterations reached without FinalAnswer.");

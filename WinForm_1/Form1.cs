@@ -4,6 +4,7 @@ namespace Lesson_13_WinForms
 {
     public partial class Form1 : Form
     {
+        private CourseAI.ClaudeChat? claude;
         private OpenAI_SDK_Response? _client;
 
         public Form1()
@@ -14,9 +15,10 @@ namespace Lesson_13_WinForms
 
         private void InitializeChat()
         {
-            Env.TraversePath().Load();
+            Env.NoClobber().TraversePath().Load();
 
-            _client = new OpenAI_SDK_Response("gpt-5.2");
+            if (CourseAI.CourseModels.UseClaude) claude = new();
+            else _client = new OpenAI_SDK_Response(CourseAI.CourseModels.Gpt);
 
             chatDisplay.AppendText("Chat ready. Type your message and press Send.\n\n");
         }
@@ -37,7 +39,8 @@ namespace Lesson_13_WinForms
 
         private void clearButton_Click(object sender, EventArgs e)
         {
-            _client!.ClearHistory();
+            claude?.ClearHistory();
+            _client?.ClearHistory();
             chatDisplay.Clear();
             chatDisplay.AppendText("Chat cleared. Start a new conversation.\n\n");
         }
@@ -53,7 +56,7 @@ namespace Lesson_13_WinForms
             chatDisplay.AppendText($"You: {userMessage}\n");
             inputTextBox.Clear();
 
-            var response = await _client!.Call(userMessage);
+            var response = claude is null ? await _client!.Call(userMessage) : await claude.Call(userMessage);
             chatDisplay.AppendText($"Assistant: {response}\n\n");
 
             sendButton.Enabled = true;

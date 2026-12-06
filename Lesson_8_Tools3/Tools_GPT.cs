@@ -88,7 +88,7 @@ public class Tools_GPT
             "and return the number of affected rows");
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool>
             {
@@ -106,98 +106,43 @@ public class Tools_GPT
             var message = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(message)) return;
 
-            const int maxSteps = 5;
-
+            const int maxRounds = 5;
             var response = await openai.Call(message);
-            bool finalResponsePrinted = false;
-
-            for (int step = 0; step < maxSteps; step++)
+            for (int round = 1; round <= maxRounds; round++)
             {
-                int count = 0;
-                var toolOutputs = new List<ResponseItem>();
-
+                var outputs = new List<ResponseItem>();
                 foreach (var item in response.OutputItems)
                 {
-                    if (item is FunctionCallResponseItem)
+                    if (item is not FunctionCallResponseItem call) continue;
+                    string result;
+                    try
                     {
-                        count++;
-                        var call = (FunctionCallResponseItem)item;
-                        string toolResult;
-
-                        try
-                        {
-                            if (call.FunctionName == "GetDate")
-                            {
-                                toolResult = tools.GetDate();
-                            }
-                            else if (call.FunctionName == "GetTime")
-                            {
-                                toolResult = tools.GetTime();
-                            }
-                            else if (call.FunctionName == "TavilySearch")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var query = args["query"];
-                                toolResult = await tavily.Search(query);
-                            }
-                            else if (call.FunctionName == "GetSchema")
-                            {
-                                toolResult = sqlTools.GetSchema();
-                            }
-                            else if (call.FunctionName == "RetrieveTable")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var sql = args["sql"];
-                                toolResult = sqlTools.RetrieveTable(sql);
-                            }
-                            else if (call.FunctionName == "ExecuteNonQuery")
-                            {
-                                var argsStr = call.FunctionArguments.ToString();
-                                var args = JsonSerializer.Deserialize<Dictionary<string, string>>(argsStr);
-                                var sql = args["sql"];
-                                toolResult = sqlTools.ExecuteNonQuery(sql).ToString();
-                            }
-                            else
-                            {
-                                toolResult = "Unknown tool: " + call.FunctionName;
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            toolResult = "Tool error: " + ex.Message;
-                        }
-
-                        toolOutputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, toolResult));
+                        var args = call.FunctionArguments.ToObjectFromJson<Dictionary<string, string>>()!;
+                        if (call.FunctionName == "GetDate")
+                            result = tools.GetDate();
+                        else if (call.FunctionName == "GetTime")
+                            result = tools.GetTime();
+                        else if (call.FunctionName == "TavilySearch")
+                            result = await tavily.Search(args["query"]);
+                        else if (call.FunctionName == "GetSchema")
+                            result = sqlTools.GetSchema();
+                        else if (call.FunctionName == "RetrieveTable")
+                            result = sqlTools.RetrieveTable(args["sql"]);
+                        else if (call.FunctionName == "ExecuteNonQuery")
+                            result = sqlTools.ExecuteNonQuery(args["sql"]).ToString();
+                        else
+                            result = "Unknown tool: " + call.FunctionName;
                     }
+                    catch (Exception error)
+                    {
+                        result = "Tool error: " + error.Message;
+                    }
+                    outputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, result));
                 }
-
-                if (count == 0)
-                {
-                    Console.WriteLine(response.GetOutputText());
-                    finalResponsePrinted = true;
-                    break;
-                }
-
-                if (step == maxSteps - 1)
-                {
-                    toolOutputs.Add(ResponseItem.CreateUserMessageItem(
-                        "Max tool steps reached. No more tool calls are allowed. Reply normally with your best final answer using the information you already have."));
-
-                    response = await openai.Call(toolOutputs);
-                    Console.WriteLine(response.GetOutputText());
-                    finalResponsePrinted = true;
-                    break;
-                }
-
-                response = await openai.Call(toolOutputs);
+                if (outputs.Count == 0) break;
+                response = await openai.Call(outputs, allowMoreTools: round < maxRounds);
             }
-
-            if (!finalResponsePrinted)
-            {
-                Console.WriteLine("Max iterations reached.");
-            }
+            Console.WriteLine(response.GetOutputText());
         }
     }
 }

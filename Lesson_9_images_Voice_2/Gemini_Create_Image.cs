@@ -5,7 +5,7 @@ public class Gemini_Create_Image
 {
     public async Task Run()
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
         var systemPrompt = """
                 You may use the image generation tool to create images from the user's description.
@@ -17,7 +17,7 @@ public class Gemini_Create_Image
                 """;
 
         var gemini = new Gemini_Images(
-            model: "gemini-3.1-flash-image-preview",
+            model: "gemini-3.1-flash-image",
             systemPrompt: systemPrompt);
 
         Console.Write("Create image prompt: ");

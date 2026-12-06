@@ -1,11 +1,9 @@
 #pragma warning disable OPENAI001
-using OpenAI.Files;
 using OpenAI.Responses;
 
 public class OpenAI_Tools
 {
     private readonly ResponsesClient GPTModel;
-    private readonly OpenAIFileClient FileModel;
     private readonly List<ResponseItem> history = new();
     private readonly string model;
     private readonly string? systemPrompt;
@@ -20,9 +18,8 @@ public class OpenAI_Tools
         string? schema = null,
         string imageFolderName = "Img")
     {
-        var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
+        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
-        FileModel = new OpenAIFileClient(OpenAIKey);
         this.model = model;
         this.systemPrompt = systemPrompt;
         this.tools = tools;
@@ -108,26 +105,9 @@ public class OpenAI_Tools
                 var bytes = image.ImageResultBytes.ToArray();
                 var filePath = Path.Combine(imageFolderPath, $"{image.Id}.png");
                 File.WriteAllBytes(filePath, bytes);
+                Console.WriteLine($"The image was saved to: {filePath}");
             }
         }
     }
 
-    public async Task<string> UploadImage(string filePath)
-    {
-        var uploadedFile = await FileModel.UploadFileAsync(filePath, FileUploadPurpose.Vision);
-        return uploadedFile.Value.Id;
-    }
-
-    public static ResponseItem CreateUploadedImageItem(string fileId)
-    {
-        return ResponseItem.CreateUserMessageItem(new[]
-        {
-            ResponseContentPart.CreateInputImagePart(fileId)
-        });
-    }
-
-    public async Task DeleteUploadedImage(string fileId)
-    {
-        await FileModel.DeleteFileAsync(fileId);
-    }
 }

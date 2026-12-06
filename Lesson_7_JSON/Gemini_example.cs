@@ -6,7 +6,7 @@ public static class Gemini_example
     public static async Task Run()
     {
         var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var gemini = new Gemini_SDK("gemini-2.5-flash");
+        var gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini);
         var userMessage = "List the 20 countries with the highest population and the population number.";
 
         #region A) No schema - plain text output

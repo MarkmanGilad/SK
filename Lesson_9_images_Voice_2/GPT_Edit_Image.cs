@@ -6,7 +6,7 @@ public class GPT_Edit_Image
 {
     public async Task Run()
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
         
         var systemPrompt = """
             You may use the image generation tool to edit images.
@@ -14,10 +14,10 @@ public class GPT_Edit_Image
             After editing an image, always return a short text explaining what you changed.
             """;
 
-        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: "gpt-image-1");
+        var imageGenerationTool = ResponseTool.CreateImageGenerationTool(model: CourseAI.CourseModels.Image);
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { imageGenerationTool });
         
@@ -28,15 +28,19 @@ public class GPT_Edit_Image
         
         Console.Write("Edit prompt: ");
         var editPrompt = Console.ReadLine();
-        var fileId = await openai.UploadImage(filePath);
-        var editItems = new List<ResponseItem>
+        var bytes = await File.ReadAllBytesAsync(filePath);
+        var mime = Path.GetExtension(filePath).ToLowerInvariant() switch
         {
-            OpenAI_Tools.CreateUploadedImageItem(fileId),
-            ResponseItem.CreateUserMessageItem(editPrompt)
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            _ => throw new ArgumentException("Choose a PNG, JPEG, WebP or GIF image.")
         };
-
-        var response = await openai.Call(editItems);
-        //await openai.DeleteUploadedImage(fileId);
+        var image = ResponseContentPart.CreateInputImagePart(BinaryData.FromBytes(bytes, mime));
+        var text = ResponseContentPart.CreateInputTextPart(editPrompt);
+        var message = ResponseItem.CreateUserMessageItem(new[] { text, image });
+        var response = await openai.Call(new List<ResponseItem> { message });
         Console.WriteLine($"\n{response.GetOutputText()}\n");
     }
 }

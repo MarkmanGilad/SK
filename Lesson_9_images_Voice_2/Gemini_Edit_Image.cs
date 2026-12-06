@@ -6,7 +6,7 @@ public class Gemini_Edit_Image
     public async Task Run()
     {
         
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
         var systemPrompt = """
             You may use the image generation tool to edit images.
@@ -16,7 +16,7 @@ public class Gemini_Edit_Image
             """;
 
         var gemini = new Gemini_Images(
-            model: "gemini-3.1-flash-image-preview",
+            model: "gemini-3.1-flash-image",
             systemPrompt: systemPrompt);
 
         Console.Write("Image file name (soccer.png): ");

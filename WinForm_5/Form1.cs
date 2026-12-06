@@ -2,35 +2,20 @@ namespace WinForm_5
 {
     public partial class Form1 : Form
     {
-        private Gemini_SDK gemini;
+        private Gemini_SDK? gemini;
+        private CourseAI.ClaudeChat? claude;
 
         public Form1()
         {
             InitializeComponent();
-            InitializeGemini();
+            if (CourseAI.CourseModels.UseClaude) claude = new();
+            else InitializeGemini();
             txtInput.KeyDown += TxtInput_KeyDown;
         }
 
         private void InitializeGemini()
         {
-            var envPath = Path.Combine(AppContext.BaseDirectory, "..\\..\\..\\..\\.env");
-            var apiKey = LoadApiKey(envPath);
-            Environment.SetEnvironmentVariable("GOOGLE_API_KEY", apiKey);
-            gemini = new Gemini_SDK("gemini-2.5-flash");
-        }
-
-        private string LoadApiKey(string envPath)
-        {
-            var lines = File.ReadAllLines(envPath);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                var line = lines[i];
-                if (line.StartsWith("GeminiAPIKey=") || line.StartsWith("GOOGLE_API_KEY="))
-                {
-                    return line.Split('=')[1].Trim();
-                }
-            }
-            throw new Exception("API Key not found in .env file");
+            gemini = new Gemini_SDK(CourseAI.CourseModels.Gemini);
         }
 
         private void TxtInput_KeyDown(object? sender, KeyEventArgs e)
@@ -56,8 +41,8 @@ namespace WinForm_5
 
             try
             {
-                var response = await gemini.Call(userMessage);
-                AppendMessage("Gemini: ", response, System.Drawing.Color.Green);
+                var response = claude is null ? await gemini!.Call(userMessage) : await claude.Call(userMessage);
+                AppendMessage(claude is null ? "Gemini: " : "Claude: ", response, System.Drawing.Color.Green);
             }
             catch (Exception ex)
             {

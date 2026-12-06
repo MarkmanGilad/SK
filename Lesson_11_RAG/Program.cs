@@ -1,6 +1,6 @@
-﻿using DotNetEnv;
+using DotNetEnv;
 
-Env.TraversePath().Load();
+Env.NoClobber().TraversePath().Load();
 
 Console.WriteLine("RAG System");
 Console.WriteLine("=============");
@@ -40,7 +40,19 @@ if (loadPdf == 'Y' || loadPdf == 'y')
 Console.WriteLine("\nRAG Chat Started!");
 Console.WriteLine("Ask questions about your documents. Type 'quit' to exit.\n");
 
-var ragChat = new RagChat();
+Func<string, Task<string>> answerQuestion;
+if (CourseAI.CourseModels.UseClaude)
+{
+    var index = new PineconeClient();
+    async Task<string> Search(string question) => string.Join("\n\n", await index.Search(question, 4));
+    var options = new Microsoft.Extensions.AI.ChatOptions
+    {
+        Tools = [Microsoft.Extensions.AI.AIFunctionFactory.Create(Search, "PineconeSearch")]
+    };
+    var claude = new CourseAI.ClaudeChat("Answer only from the documents. Search Pinecone before answering and say when evidence is missing.", options: options);
+    answerQuestion = claude.Call;
+}
+else answerQuestion = new RagChat().GetAnswer;
 
 while (true)
 {
@@ -50,7 +62,7 @@ while (true)
     if (string.IsNullOrWhiteSpace(question) || question.ToLower() == "quit")
         break;
 
-    var answer = await ragChat.GetAnswer(question);
+    var answer = await answerQuestion(question);
     Console.WriteLine($"AI: {answer}\n");
 }
 

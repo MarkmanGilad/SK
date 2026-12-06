@@ -8,18 +8,18 @@ public class Google_Voice
     private readonly string _audioFolder;
     private string Model;
 
-    public Google_Voice(string model = "gemini-2.5-flash-preview-tts")
+    public Google_Voice(string model = "gemini-3.8-flash-tts", string? outputFolder = null)
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
-        var apiKey = System.Environment.GetEnvironmentVariable("GeminiAPIKey");
+        var apiKey = CourseAI.CourseModels.GeminiKey;
         _client = new Client(apiKey: apiKey);
-        _audioFolder = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Audio");
+        _audioFolder = outputFolder ?? Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Audio");
         Model = model;
     }
 
     public async Task<byte[]> GenerateVoiceAsync(
-        string prompt, string fileName = "generated.wav", string voiceName = "Kore")
+        string prompt, string fileName = "generated.wav", string voiceName = "Kore", string? style = null)
     {
         var config = new GenerateContentConfig
         {
@@ -35,11 +35,14 @@ public class Google_Voice
                 }
             }
         };
-        var response = await _client.Models.GenerateContentAsync(
-            model: Model, contents: prompt, config: config);
-
-        byte[] pcmBytes = response.Candidates[0].Content.Parts[0].InlineData.Data.ToArray();
-        byte[] audioBytes = ConvertPcmToWav(pcmBytes);
+        var transcript = new Content { Role = "user", Parts = [new Part {
+            Text = prompt, SpeechMetadata = style is null ? null : new SpeechMetadata { Style = style }
+        }] };
+        var response = await _client.Models.GenerateContentAsync(Model, new List<Content> { transcript }, config);
+        var audio = response.Candidates?.SelectMany(c => c.Content?.Parts ?? [])
+            .Select(part => part.InlineData).FirstOrDefault(data => data?.MimeType?.StartsWith("audio/") == true);
+        byte[] audioBytes = audio?.Data ?? throw new InvalidOperationException("Gemini returned no audio.");
+        if (!audioBytes.AsSpan().StartsWith("RIFF"u8)) throw new InvalidDataException("Expected a WAV file from Gemini TTS.");
 
         string savePath = Path.Combine(_audioFolder, fileName);
         Directory.CreateDirectory(_audioFolder);
@@ -49,25 +52,4 @@ public class Google_Voice
         return audioBytes;
     }
 
-    private static byte[] ConvertPcmToWav(byte[] pcmBytes)
-    {
-        using var stream = new MemoryStream();
-        using var writer = new BinaryWriter(stream);
-
-        writer.Write("RIFF"u8);
-        writer.Write(36 + pcmBytes.Length);
-        writer.Write("WAVEfmt "u8);
-        writer.Write(16);
-        writer.Write((short)1);
-        writer.Write((short)1);
-        writer.Write(24000);
-        writer.Write(48000);
-        writer.Write((short)2);
-        writer.Write((short)16);
-        writer.Write("data"u8);
-        writer.Write(pcmBytes.Length);
-        writer.Write(pcmBytes);
-
-        return stream.ToArray();
-    }
 }

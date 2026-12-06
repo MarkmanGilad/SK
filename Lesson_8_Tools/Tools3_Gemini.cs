@@ -34,7 +34,7 @@ public class Tools3_Gemini
         };
 
         var gemini = new Gemini_Tools(
-            model: "gemini-3.1-pro-preview",
+            model: CourseAI.CourseModels.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { tool });
 
@@ -42,70 +42,29 @@ public class Tools3_Gemini
         var message = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        const int maxSteps = 5;
+        const int maxRounds = 5;
         var response = await gemini.Call(message);
-        for (int step = 0; step < maxSteps; step++)
+        for (int round = 1; round <= maxRounds; round++)
         {
-            var parts = response.Candidates[0].Content.Parts;
-            int count = 0;
-            var toolOutputMessage = new Content { Role = "user", Parts = new List<Part>() };
-            foreach (var part in parts)
+            var outputs = new Content { Role = "user", Parts = [] };
+            foreach (var part in response.Candidates[0].Content.Parts)
             {
-                if (part.FunctionCall is not null)
-                {
-                    count++;
-                    var call = part.FunctionCall;
-                    string toolResult;
-
-                    if (call.Name == "GetDate")
-                    {
-                        toolResult = tools.GetDate();
-                    }
-                    else if (call.Name == "GetTime")
-                    {
-                        toolResult = tools.GetTime();
-                    }
-                    else
-                    {
-                        toolResult = "Unknown tool: " + call.Name;
-                    }
-
-                    toolOutputMessage.Parts.Add(new Part
-                    {
-                        FunctionResponse = new FunctionResponse
-                        {
-                            Name = call.Name,
-                            Response = new Dictionary<string, object> { { "result", toolResult } }
-                        }
-                    });
-                }
+                var call = part.FunctionCall;
+                if (call is null) continue;
+                string result;
+                if (call.Name == "GetDate")
+                    result = tools.GetDate();
+                else if (call.Name == "GetTime")
+                    result = tools.GetTime();
+                else
+                    result = "Unknown tool: " + call.Name;
+                outputs.Parts.Add(new Part { FunctionResponse = new FunctionResponse {
+                    Id = call.Id, Name = call.Name, Response = new() { ["result"] = result }
+                }});
             }
-
-            if (count == 0) // No tools call
-            {
-                var text = response.Candidates[0].Content.Parts[0].Text;
-                Console.WriteLine(text);
-                return;
-            }
-
-            if (step == maxSteps - 1)
-            {
-                toolOutputMessage.Parts.Add(new Part 
-                    { Text = "\"Max tool steps reached. No more tool calls are allowed. " +
-                    "Reply normally with your best final answer using the information you already have.\"" });
-
-                response = await gemini.Call(new List<Content> { toolOutputMessage });
-
-                var finalText = response.Candidates[0].Content.Parts[0].Text;
-                Console.WriteLine(finalText);
-                return;
-
-            }
-
-            response = await gemini.Call(new List<Content> { toolOutputMessage });
-
+            if (outputs.Parts.Count == 0) break;
+            response = await gemini.Call([outputs], allowMoreTools: round < maxRounds);
         }
-
-        Console.WriteLine("Max iterations reached.");
+        Console.WriteLine(Gemini_Tools.AnswerText(response));
     }
 }

@@ -13,7 +13,7 @@ public class Gemini_SDK
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            apiKey = System.Environment.GetEnvironmentVariable("GeminiAPIKey");
+            apiKey = CourseAI.CourseModels.GeminiKey;
         }
 
         GeminiModel = new Client(apiKey: apiKey);

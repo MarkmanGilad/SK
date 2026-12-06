@@ -31,7 +31,7 @@ public class Tools3_GPT
             functionDescription: "Get the current time");
 
         var openai = new OpenAI_Tools(
-            model: "gpt-5.2",
+            model: CourseAI.CourseModels.Gpt,
             systemPrompt: systemPrompt,
             tools: new List<ResponseTool> { getDateTool, getTimeTool });
 
@@ -39,57 +39,26 @@ public class Tools3_GPT
         var message = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        const int maxSteps = 5;
+        const int maxRounds = 5;
         var response = await openai.Call(message);
-        for (int step = 0; step < maxSteps; step++)
+        for (int round = 1; round <= maxRounds; round++)
         {
-            int count = 0;
-            var toolOutputs = new List<ResponseItem>();
+            var outputs = new List<ResponseItem>();
             foreach (var item in response.OutputItems)
             {
-                if (item is FunctionCallResponseItem)
-                {
-                    count ++;
-                    var call = (FunctionCallResponseItem)item;
-                    string toolResult;
-
-                    if (call.FunctionName == "GetDate")
-                    {
-                        toolResult = tools.GetDate();
-                    }
-                    else if (call.FunctionName == "GetTime")
-                    {
-                        toolResult = tools.GetTime();
-                    }
-                    else
-                    {
-                        toolResult = "Unknown tool: " + call.FunctionName;
-                    }
-
-                    toolOutputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, toolResult));
-                }
+                if (item is not FunctionCallResponseItem call) continue;
+                string result;
+                if (call.FunctionName == "GetDate")
+                    result = tools.GetDate();
+                else if (call.FunctionName == "GetTime")
+                    result = tools.GetTime();
+                else
+                    result = "Unknown tool: " + call.FunctionName;
+                outputs.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, result));
             }
-
-            if (count == 0)
-            {
-                Console.WriteLine(response.GetOutputText());
-                return;
-            }
-
-            if (step == maxSteps - 1)
-            {
-                toolOutputs.Add(ResponseItem.CreateUserMessageItem(
-                    "Max tool steps reached. No more tool calls are allowed. " +
-                    "Reply normally with your best final answer using the information you already have."));
-
-                response = await openai.Call(toolOutputs);
-                Console.WriteLine(response.GetOutputText());
-                return;
-            }
-
-            response = await openai.Call(toolOutputs);
+            if (outputs.Count == 0) break;
+            response = await openai.Call(outputs, allowMoreTools: round < maxRounds);
         }
-
-        Console.WriteLine("Max iterations reached.");
+        Console.WriteLine(response.GetOutputText());
     }
 }

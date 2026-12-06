@@ -6,7 +6,7 @@ public class Gemini_server_tools
 {
     public async Task Run()
     {
-        Env.TraversePath().Load();
+        Env.NoClobber().TraversePath().Load();
 
         var systemPrompt = """
                 You may use the Google Search grounding tool when needed.
@@ -19,7 +19,7 @@ public class Gemini_server_tools
         };
 
         var gemini = new Gemini_Tools(
-            model: "gemini-3.1-pro-preview",
+            model: CourseAI.CourseModels.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { googleSearchTool });
 

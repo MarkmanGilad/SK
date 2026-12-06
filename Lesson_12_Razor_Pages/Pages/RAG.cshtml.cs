@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel;
-using Microsoft.SemanticKernel.Connectors.OpenAI;
 using Lesson_12_Razor_Pages.Pages.RAG;
 using DotNetEnv;
 
@@ -48,8 +47,8 @@ namespace Lesson_12_Razor_Pages.Pages
             try
             {
                 // Load API key from .env file
-                Env.TraversePath().Load();
-                var openAiKey = Environment.GetEnvironmentVariable("OpenAIKey");
+                Env.NoClobber().TraversePath().Load();
+                var openAiKey = CourseAI.CourseModels.OpenAIKey;
                 
                 if (string.IsNullOrEmpty(openAiKey))
                 {
@@ -114,8 +113,8 @@ namespace Lesson_12_Razor_Pages.Pages
             try
             {
                 // Load API key from .env file
-                Env.TraversePath().Load();
-                var openAiKey = Environment.GetEnvironmentVariable("OpenAIKey");
+                Env.NoClobber().TraversePath().Load();
+                var openAiKey = CourseAI.CourseModels.OpenAIKey;
                 
                 if (string.IsNullOrEmpty(openAiKey))
                 {
@@ -148,8 +147,8 @@ namespace Lesson_12_Razor_Pages.Pages
             try
             {
                 // Load API key from .env file
-                Env.TraversePath().Load();
-                var openAiKey = Environment.GetEnvironmentVariable("OpenAIKey");
+                Env.NoClobber().TraversePath().Load();
+                var openAiKey = CourseAI.CourseModels.OpenAIKey;
                 
                 if (!string.IsNullOrEmpty(openAiKey))
                 {

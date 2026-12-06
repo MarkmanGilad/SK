@@ -7,10 +7,10 @@ public class Gemini_SDK
 {
     public static async Task<string> Call()
     {
-        Env.TraversePath().Load();
-        var geminiKey = Environment.GetEnvironmentVariable("GeminiAPIKey");
+        Env.NoClobber().TraversePath().Load();
+        var geminiKey = CourseAI.CourseModels.GeminiKey;
         
-        string model = "gemini-2.5-flash";
+        string model = CourseAI.CourseModels.Gemini;
 
         // User prompt message
         Console.Write("You (Gemini_SDK) >> ");
@@ -20,7 +20,7 @@ public class Gemini_SDK
         var geminiModel = new Client(apiKey: geminiKey);
 
         // Send the request
-        var response = await geminiModel.Models.GenerateContentAsync(model: "gemini-2.5-flash", contents: userMessage);
+        var response = await geminiModel.Models.GenerateContentAsync(model: CourseAI.CourseModels.Gemini, contents: userMessage);
 
         // Get the response content
         var text = response.Candidates[0].Content.Parts[0].Text;

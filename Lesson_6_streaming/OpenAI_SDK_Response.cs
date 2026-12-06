@@ -1,4 +1,4 @@
-﻿#pragma warning disable OPENAI001
+#pragma warning disable OPENAI001
 using OpenAI.Responses;
 using System.Text;
 
@@ -10,12 +10,12 @@ public class OpenAI_SDK_Response
 
     public OpenAI_SDK_Response(string model, string? systemPrompt = null)
     {
-        var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
+        var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
         GPTModel = new ResponsesClient(OpenAIKey);
 
         config = new CreateResponseOptions
         {
-            Model = model, // Model name to run (for example: gpt-5.2 / gpt-5-mini)
+            Model = model,
             //MaxOutputTokenCount = 512, // Upper bound for generated tokens in each response
             TruncationMode = ResponseTruncationMode.Auto, // Automatically trims old context if request becomes too large
             EndUserId = "user-1234", // Optional ID representing the end user, for OpenAI's monitoring and abuse detection systems
@@ -72,7 +72,7 @@ public class OpenAI_SDK_Response
 
         var sb = new StringBuilder();
         config.StreamingEnabled = true;
-        await foreach (var update in GPTModel.CreateResponseStreamingAsync(config))
+        await foreach (var update in await GPTModel.CreateResponseStreamingAsync(config))
         {
             if (update is StreamingResponseOutputTextDeltaUpdate textDelta)
             {

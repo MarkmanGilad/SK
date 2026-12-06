@@ -1,12 +1,5 @@
-﻿using DotNetEnv;
+using CourseAI;
 
-Env.TraversePath().Load();
-
-//var searchTool = new TavilySearch();
-//var results = await searchTool.Search("Who is Gilad Markman from Israel?");
-//Console.WriteLine(results);
-
-var tools = new Tools4_GPT();
-//var tools = new Tools4_Gemini();
-
-await tools.Run();
+if (CourseModels.UseClaude) await ClaudeTools.Run(args);
+else if (CourseModels.Provider != "gemini") await new Tools4_GPT().Run();
+else await new Tools4_Gemini().Run();

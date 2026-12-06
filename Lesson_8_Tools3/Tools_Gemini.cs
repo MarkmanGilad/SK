@@ -89,7 +89,7 @@ public class Tools_Gemini
         };
 
         var gemini = new Gemini_Tools(
-            model: "gemini-3.1-pro-preview",
+            model: CourseAI.CourseModels.Gemini,
             systemPrompt: systemPrompt,
             tools: new List<Tool> { tool });
 
@@ -99,106 +99,45 @@ public class Tools_Gemini
             var message = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(message)) return;
 
-            const int maxSteps = 5;
-
+            const int maxRounds = 5;
             var response = await gemini.Call(message);
-            bool finalResponsePrinted = false;
-
-            for (int step = 0; step < maxSteps; step++)
+            for (int round = 1; round <= maxRounds; round++)
             {
-                var parts = response.Candidates[0].Content.Parts;
-
-                int count = 0;
-                var toolOutputMessage = new Content { Role = "user", Parts = new List<Part>() };
-
-                foreach (var part in parts)
+                var outputs = new Content { Role = "user", Parts = [] };
+                foreach (var part in response.Candidates[0].Content.Parts)
                 {
-                    if (part.FunctionCall is not null)
+                    var call = part.FunctionCall;
+                    if (call is null) continue;
+                    string result;
+                    try
                     {
-                        count++;
-                        var call = part.FunctionCall;
-                        string toolResult;
-
-                        try
-                        {
-                            if (call.Name == "GetDate")
-                            {
-                                toolResult = tools.GetDate();
-                            }
-                            else if (call.Name == "GetTime")
-                            {
-                                toolResult = tools.GetTime();
-                            }
-                            else if (call.Name == "TavilySearch")
-                            {
-                                var query = call.Args["query"].ToString();
-                                toolResult = await tavily.Search(query);
-                            }
-                            else if (call.Name == "GetSchema")
-                            {
-                                toolResult = sqlTools.GetSchema();
-                            }
-                            else if (call.Name == "RetrieveTable")
-                            {
-                                var sql = call.Args["sql"].ToString();
-                                toolResult = sqlTools.RetrieveTable(sql);
-                            }
-                            else if (call.Name == "ExecuteNonQuery")
-                            {
-                                var sql = call.Args["sql"].ToString();
-                                toolResult = sqlTools.ExecuteNonQuery(sql).ToString();
-                            }
-                            else
-                            {
-                                toolResult = "Unknown tool: " + call.Name;
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            toolResult = "Tool error: " + ex.Message;
-                        }
-
-                        toolOutputMessage.Parts.Add(new Part
-                        {
-                            FunctionResponse = new FunctionResponse
-                            {
-                                Name = call.Name,
-                                Response = new Dictionary<string, object> { { "result", toolResult } }
-                            }
-                        });
+                        if (call.Name == "GetDate")
+                            result = tools.GetDate();
+                        else if (call.Name == "GetTime")
+                            result = tools.GetTime();
+                        else if (call.Name == "TavilySearch")
+                            result = await tavily.Search(call.Args["query"].ToString()!);
+                        else if (call.Name == "GetSchema")
+                            result = sqlTools.GetSchema();
+                        else if (call.Name == "RetrieveTable")
+                            result = sqlTools.RetrieveTable(call.Args["sql"].ToString()!);
+                        else if (call.Name == "ExecuteNonQuery")
+                            result = sqlTools.ExecuteNonQuery(call.Args["sql"].ToString()!).ToString();
+                        else
+                            result = "Unknown tool: " + call.Name;
                     }
-                }
-
-                if (count == 0)
-                {
-                    var textPart = response.Candidates[0].Content.Parts.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.Text));
-                    Console.WriteLine(textPart?.Text ?? string.Empty);
-                    finalResponsePrinted = true;
-                    break;
-                }
-
-                if (step == maxSteps - 1)
-                {
-                    toolOutputMessage.Parts.Add(new Part
+                    catch (Exception error)
                     {
-                        Text = "Max tool steps reached. No more tool calls are allowed. Reply normally with your best final answer using the information you already have."
-                    });
-
-                    response = await gemini.Call(new List<Content> { toolOutputMessage });
-
-                    var textPart = response.Candidates[0].Content.Parts.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.Text));
-                    Console.WriteLine(textPart?.Text ?? string.Empty);
-                    finalResponsePrinted = true;
-                    break;
+                        result = "Tool error: " + error.Message;
+                    }
+                    outputs.Parts.Add(new Part { FunctionResponse = new FunctionResponse {
+                        Id = call.Id, Name = call.Name, Response = new() { ["result"] = result }
+                    }});
                 }
-
-                response = await gemini.Call(new List<Content> { toolOutputMessage });
+                if (outputs.Parts.Count == 0) break;
+                response = await gemini.Call([outputs], allowMoreTools: round < maxRounds);
             }
-
-            if (!finalResponsePrinted)
-            {
-                Console.WriteLine("Max iterations reached.");
-            }
+            Console.WriteLine(Gemini_Tools.AnswerText(response));
         }
     }
 }

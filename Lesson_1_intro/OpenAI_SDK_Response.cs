@@ -1,4 +1,4 @@
-﻿#pragma warning disable OPENAI001
+#pragma warning disable OPENAI001
 using DotNetEnv;
 using OpenAI.Responses;
 
@@ -8,9 +8,9 @@ namespace Lesson_1_intro
     {
         public static async Task<string> Call()
         {
-            Env.TraversePath().Load();
-            var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
-            string model = "gpt-5.4";
+            Env.NoClobber().TraversePath().Load();
+            var OpenAIKey = CourseAI.CourseModels.OpenAIKey;
+            string model = CourseAI.CourseModels.Gpt;
 
             // User prompt message
             Console.Write("You (OpenAI_SDK) >> ");

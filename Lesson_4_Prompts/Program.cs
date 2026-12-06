@@ -1,27 +1,11 @@
-﻿using DotNetEnv;
+using CourseAI;
 
-// Automatically finds .env by searching up the directory tree
-Env.TraversePath().Load();
+Console.Write("System prompt >> ");
+string systemPrompt = Console.ReadLine() ?? "";
 
-Console.Write("Add System Prompt>> ");
-string systemPrompt = Console.ReadLine();
-
-var chatService = new Gemini_SDK("gemini-3-flash-preview", systemPrompt);
-//var chatService = new OpenAI_SDK("gpt-5-mini", systemPrompt);
-//var chatService = new OpenAI_SDK_Response("gpt-5-mini", systemPrompt);
-
-
-while (true)
+switch (CourseModels.Provider)
 {
-    // User prompt message
-    Console.Write(">> ");
-    string userMessage = Console.ReadLine();
-
-    if (string.IsNullOrWhiteSpace(userMessage)) { break; }
-
-    // Send the user's message to the chat model and await the response
-    var result = await chatService.Call(userMessage);
-
-    Console.WriteLine(result);
+    case "claude": await ClaudeExample.Run(systemPrompt); break;
+    case "gpt": await GptExample.Run(systemPrompt); break;
+    default: await GeminiExample.Run(systemPrompt); break;
 }
-

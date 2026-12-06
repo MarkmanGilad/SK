@@ -9,7 +9,7 @@ public class Gemini_SDK
 
     public Gemini_SDK(string model)
     {
-        GeminiModel = new Client();
+        GeminiModel = new Client(apiKey: CourseAI.CourseModels.GeminiKey);
         Model = model;
     }
 

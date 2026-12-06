@@ -1,7 +1,7 @@
+#pragma warning disable OPENAI001
+using OpenAI.Responses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.SemanticKernel.TextToImage;
-using Microsoft.SemanticKernel.Connectors.OpenAI;
 using Microsoft.SemanticKernel;
 using DotNetEnv;
 #pragma warning disable SKEXP0010
@@ -45,64 +45,21 @@ namespace Lesson_12_Razor_Pages.Pages
             {
                 IsGenerating = true;
 
-                // Load environment variables
-                Env.TraversePath().Load();
-                var OpenAIKey = Environment.GetEnvironmentVariable("OpenAIKey");
-
-                if (string.IsNullOrEmpty(OpenAIKey))
+                var prompt = $"{UserPrompt}. Style: {Style}. Target dimensions: {ImageSize}. Quality: {Quality}.";
+                var size = ImageSize switch
                 {
-                    ErrorMessage = "OpenAI API key not found. Please check your .env file.";
-                    return Page();
-                }
-
-                // Initialize Semantic Kernel 
-                string imgModel = "dall-e-3";
-                var builder = Kernel.CreateBuilder();
-
-                builder.AddOpenAITextToImage(
-                    apiKey: OpenAIKey,
-                    modelId: imgModel,
-                    serviceId: "t2i");
-
-                var kernel = builder.Build();
-                var textToImageService = kernel.GetRequiredService<ITextToImageService>();
-
-                // Create system prompt (same as console app)
-                string systemPrompt = "You are an image creator. Create the following image:";
-                string combinedPrompt = $"{systemPrompt}. {UserPrompt}";
-
-                // Parse image size
-                var sizeParts = ImageSize.Split('x');
-                int width = int.Parse(sizeParts[0]);
-                int height = int.Parse(sizeParts[1]);
-
-                // Create image settings (same as console app)
-                var imageSettings = new OpenAITextToImageExecutionSettings
-                {
-                    Size = (width, height),
-                    Quality = Quality,  // Quality: "standard" or "hd" (high definition) - only dall-e
-                    Style = Style,      // Style: "vivid" or "natural" - only dall-e
-                    ResponseFormat = "b64_json" // "url" or "b64_json" - only dall-e
+                    "1536x1024" => ImageGenerationToolSize.W1536xH1024,
+                    "1024x1536" => ImageGenerationToolSize.W1024xH1536,
+                    _ => ImageGenerationToolSize.W1024xH1024
                 };
-
-                // Generate image (same as console app)
-                var generated = await textToImageService.GetImageContentsAsync(
-                    input: combinedPrompt,
-                    executionSettings: imageSettings,
-                    kernel: kernel);
-
-                var gen = generated[0];
-
-                // Create unique filename with timestamp
-                string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                string fileName = $"generated_image_{timestamp}.jpg";
+                var png = CourseAI.CourseModels.UseClaude
+                    ? await CourseAI.ClaudeFiles.DrawPng(prompt)
+                    : await CourseAI.ResponsesMedia.GenerateImage(prompt, ResponseTool.CreateImageGenerationTool(
+                        model: CourseAI.CourseModels.Image, size: size, quality: Quality == "hd" ? "high" : "medium"));
+                string fileName = $"generated_image_{Guid.NewGuid():N}.png";
                 string fullPath = Path.Combine("wwwroot", "images", fileName);
-
-                // Ensure directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-
-                // Save image (same as console app)
-                gen.WriteToFile(fullPath, overwrite: true);
+                await System.IO.File.WriteAllBytesAsync(fullPath, png);
 
                 // Set path for display (relative to wwwroot)
                 GeneratedImagePath = $"/images/{fileName}";

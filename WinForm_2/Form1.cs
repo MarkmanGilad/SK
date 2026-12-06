@@ -1,8 +1,9 @@
-﻿namespace WinForm_2
+namespace WinForm_2
 {
     public partial class Form1 : Form
     {
-        private readonly Gemini_SDK _geminiSdk = new("gemini-2.5-flash");
+        private readonly CourseAI.ClaudeChat? claude = CourseAI.CourseModels.UseClaude ? new() : null;
+        private readonly Gemini_SDK? _geminiSdk = CourseAI.CourseModels.UseClaude ? null : new(CourseAI.CourseModels.Gemini);
 
         public Form1()
         {
@@ -25,7 +26,8 @@
         private void BtnClear_Click(object? sender, EventArgs e)
         {
             rtbChat.Clear();
-            _geminiSdk.ClearHistory();
+            _geminiSdk?.ClearHistory();
+            claude?.ClearHistory();
         }
 
         private async Task SendMessageAsync()
@@ -39,8 +41,8 @@
 
             try
             {
-                var response = await _geminiSdk.Call(userMessage);
-                AppendMessage("Gemini", response, Color.DarkGreen);
+                var response = claude is null ? await _geminiSdk!.Call(userMessage) : await claude.Call(userMessage);
+                AppendMessage(claude is null ? "Gemini" : "Claude", response, Color.DarkGreen);
             }
             catch (Exception ex)
             {
