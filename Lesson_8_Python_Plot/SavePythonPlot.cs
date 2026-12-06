@@ -1,3 +1,4 @@
+// נוצר על ידי Codex AI
 // Run from the repository root with the .NET 10 SDK:
 // dotnet run --file Lesson_8_Python_Plot/SavePythonPlot.cs
 #:property PublishAot=false
