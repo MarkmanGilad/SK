@@ -1,0 +1,12 @@
+# 8.7 · סרטונים, תרשימים והזמנות עם שרתי MCP
+
+ב־Visual Studio פותחים את התיקייה **Lesson 8 - Agent tools** ומגדירים את **Lesson_8_7_Remote_MCP_for_Student_Apps** כפרויקט ההפעלה. ב־`Program.cs` משאירים שורת פעילות אחת ושורת מודל אחת פעילות. לוחצים **F5** ואז **Enter** לשאלת הדוגמה. את השאלה, כתובת השרת ושם הכלי אפשר לשנות ב־`Activities.cs`. [בחירת פעילות ומודל](Program.cs) · [ארבע הפעילויות](Activities.cs)
+
+- **חידון מסרטון YouTube** — `VideoQuiz` קוראת כתוביות של סרטון TED-Ed על שרירים ומבקשת שלוש שאלות בעברית עם חותמת זמן לכל תשובה. אפשר להחליף את הקישור בסרטון ציבורי אחר שיש לו כתוביות זמינות. זהו שירות חיצוני עם מכסה חינמית. [הסרטון](https://www.youtube.com/watch?v=2tM1LFFxeKg) · [כלי הכתוביות](https://cleantranscript.com/mcp)
+- **קטעים לסרט בית ספרי** — `VideoForSchoolFilm` מחפשת צילומי גלים ב־Wikimedia Commons וב־Internet Archive. התלמידים מקבלים קישור למקור, שם היוצר ורישיון לכל קטע, ויכולים להכין ממנו שורת קרדיט. [Video Grab](https://tools.openkrill.app/tools/videograb)
+- **לוח טורניר גרפי** — `TournamentDiagram` שולחת ל־FlowSimp ארבעה שמות קבוצות. פותחים את קישור הצפייה כדי לראות את חצאי הגמר והגמר, או את קישור העריכה כדי לעדכן את התרשים. [FlowSimp](https://github.com/flowsimp/flowsimp-mcp)
+- **הזמנה למועדון הגינון** — `ClubInvitation` מבקשת מ־Hebcal להמיר את ט״ו בשבט תשפ״ז לתאריך לועזי. מפעילים גם את השורה `ClubFiles.Save(answer)` ב־`Program.cs`. הקוד המקומי שומר את `club.ics` לייבוא ביומן ואת `invitation.eml` לפתיחה בתוכנת דואר תומכת. הנמען והשליחה נשארים בידי המשתמש. התיקייה מודפסת במסוף. [Hebcal](https://www.hebcal.com/home/5027/jewish-calendar-model-context-protocol-mcp) · [כתיבת הקבצים](ClubFiles.cs)
+
+בכל פעילות האפליקציה שולחת בקשה אחת למודל עם כתובת השרת. ספק המודל מגלה את הכלים ומפעיל אותם. ב־GPT וב־Claude הבקשה מתירה רק את הכלי שנבחר. ב־Gemini הבקשה מציינת את השרת והנחיית המערכת מציינת את הכלי. המסוף מציג את הקריאה שעליה דיווח הספק. [GPT](GptMcp.cs) · [Gemini](GeminiMcp.cs) · [Claude](ClaudeMcp.cs)
+
+ארבע הפעילויות משתמשות בגישה חינמית לשרת ללא מפתח נוסף. מפתח המודל נדרש, וחיובי המודל חלים לפי הספק. דוגמת התיעוד המקורית נשמרה כאפשרות נוספת, `OpenAiDocs`. לפרויקט עם חשבון אישי, שרתי Gmail ו־Google Calendar מאפשרים גישה לדואר וליומן באמצעות OAuth ובכפוף למכסות Google. [שרת Gmail](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server) · [שרת Google Calendar](https://developers.google.com/workspace/calendar/api/guides/configure-mcp-server) · [מכסות](https://developers.google.com/workspace/guides/quota-pricing)

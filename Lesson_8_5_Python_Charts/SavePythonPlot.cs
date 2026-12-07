@@ -1,4 +1,4 @@
 #:property PublishAot=false
-#:project ./Lesson_8_Python_Plot.csproj
+#:project ./Lesson_8_5_Python_Charts.csproj
 
 await PlotLesson.Main(args);

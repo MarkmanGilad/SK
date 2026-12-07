@@ -52,19 +52,42 @@ Choose GPT, Gemini or Claude in `Program.cs`. The program asks the same populati
 
 ## Lesson 8 · Give an agent tools
 
-**Call a C# method.** Ask for the current time. The model requests a tool, the application runs its own clock method and the result goes back to the model for the answer. The same project includes one-action and multiple-action JSON examples so you can follow the steps before using native function calling. [Date and time](Lesson_8_Tools/Program.cs)
+Open **Lesson 8 - Agent tools** in Solution Explorer. Each project is a separate console example.
 
-**Search from the application.** The agent keeps its date and time methods and gains a web search method. The C# method calls Tavily with `TAVILY_API_KEY` and returns the search results through the same tool-calling flow. [Web search](Lesson_8_Tools2/Program.cs)
+### 8.1 · Local C# functions: date and time
 
-**Query application data.** Ask a question about the course database. The agent can inspect the schema and request a SQL operation, while C# runs the operation against SQL Server LocalDB. The SQL tool looks for `AI_Programming.mdf` beside the project or in the solution folder. A standalone copy needs the database files and the LocalDB instance configured in the tool. [Database example](Lesson_8_Tools3/Program.cs) · [SQL tool](Lesson_8_Tools3/SQLTools.cs)
+Ask for the current time. The model requests a tool, the application runs its own clock method and the result goes back to the model for the answer. The same project includes one-action and multiple-action JSON examples so you can follow the steps before using native function calling. [Date and time](Lesson_8_1_Date_and_Time_Functions/Program.cs)
 
-**Use a provider-hosted tool.** Enable the selected provider’s built-in web search and ask about a recent event. The model provider runs the search and returns the answer in the same request. [Hosted search](Lesson_8_Tools4/Program.cs)
+### 8.2 · Add web search with Tavily
 
-**Combine tools.** Give the agent access to local methods and hosted capabilities in one conversation. Follow which tool it requests for a database question or a calculation and how the returned information contributes to its answer. [Combined tools](Lesson_8_Tools5/Program.cs)
+The agent keeps its date and time methods and gains a web search method. The C# method calls Tavily with `TAVILY_API_KEY` and returns the search results through the same tool-calling flow. [Web search](Lesson_8_2_Web_Search_with_Tavily/Program.cs)
 
-**Connect an existing MCP server.** Press Enter to ask how to stream a Responses answer in C#. Each example gives its model the address of the public OpenAI Docs MCP server. The provider handles tool discovery and execution, so the C# program can print the tool call and the answer from one request. The documentation server is free to access and model usage follows the provider’s pricing. [MCP example](Lesson_8_MCP/Program.cs) · [GPT](Lesson_8_MCP/GptMcp.cs) · [Gemini](Lesson_8_MCP/GeminiMcp.cs) · [Claude](Lesson_8_MCP/ClaudeMcp.cs)
+### 8.3 · Query the course database
 
-**Save a Python chart.** The model runs Python on its provider’s server to plot four months of reading data. C# saves the resulting PNG in `Plots` and prints its path. The GPT example shows how to follow the file reference returned by Code Interpreter and download it with the SDK. [Python chart](Lesson_8_Python_Plot/Program.cs) · [GPT download](Lesson_8_Python_Plot/GptPlot.cs)
+Ask a question about the course database. The agent can inspect the schema and request a SQL operation, while C# runs the operation against SQL Server LocalDB. The SQL tool looks for `AI_Programming.mdf` beside the project or in the solution folder. A standalone copy needs the database files and the LocalDB instance configured in the tool. [Database example](Lesson_8_3_SQL_Database_Tools/Program.cs) · [SQL tool](Lesson_8_3_SQL_Database_Tools/SQLTools.cs)
+
+### 8.4 · Use provider-hosted web search
+
+Enable the selected provider’s built-in web search and ask about a recent event. The model provider runs the search and returns the answer in the same request. [Hosted search](Lesson_8_4_Provider_Hosted_Web_Search/Program.cs)
+
+### 8.5 · Save a Python chart
+
+The model runs Python on its provider’s server to plot four months of reading data. C# saves the resulting PNG in `Plots` and prints its path. The GPT example shows how to follow the file reference returned by Code Interpreter and download it with the SDK. [Python chart](Lesson_8_5_Python_Charts/Program.cs) · [GPT download](Lesson_8_5_Python_Charts/GptPlot.cs)
+
+### 8.6 · Combine local and hosted tools
+
+Give the agent access to local methods and hosted capabilities in one conversation. Follow which tool it requests for a database question or a calculation and how the returned information contributes to its answer. [Combined tools](Lesson_8_6_Combine_Local_and_Hosted_Tools/Program.cs)
+
+### 8.7 · Use existing MCP servers in a student app
+
+Set **Lesson_8_7_Remote_MCP_for_Student_Apps** as the startup project. Select one activity and one model in `Program.cs`, then press F5 and Enter. The model provider calls the selected MCP server and returns the result in the same request. Each student activity uses an existing server with free access for the demonstrated use. Model API usage is billed separately.
+
+- **YouTube quiz.** Turn the captions of a TED-Ed sports science video into three questions, with a timestamp for checking each answer. The video must have available captions. [CleanTranscript · free tier](https://cleantranscript.com/mcp)
+- **School film.** Find two ocean-wave clips, then compare their source links, licenses and credit lines before choosing a clip. [Video Grab](https://tools.openkrill.app/tools/videograb)
+- **Tournament bracket.** Turn four team names into a diagram. Open the view link to see the bracket or the edit link to change a team. [FlowSimp](https://github.com/flowsimp/flowsimp-mcp)
+- **Calendar and email.** Ask Hebcal for the date of Tu BiShvat. Enable `ClubFiles.Save(answer)` to turn that date into an all-day calendar file and a draft email on your computer. [Hebcal MCP](https://www.hebcal.com/home/5027/jewish-calendar-model-context-protocol-mcp) · [Calendar and email code](Lesson_8_7_Remote_MCP_for_Student_Apps/ClubFiles.cs)
+
+[Start the MCP project](Lesson_8_7_Remote_MCP_for_Student_Apps/Program.cs) · [Activity questions and tool names](Lesson_8_7_Remote_MCP_for_Student_Apps/Activities.cs) · [Hebrew instructions](Lesson_8_7_Remote_MCP_for_Student_Apps/README.md)
 
 ## Lesson 9 · Work with images and speech
 

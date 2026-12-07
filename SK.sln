@@ -11,9 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_5_settings", "Lesson
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_6_streaming", "Lesson_6_streaming\Lesson_6_streaming.csproj", "{F1D44ED8-2B5A-4957-B2B0-1095F35EF4ED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Tools", "Lesson_8_Tools\Lesson_8_Tools.csproj", "{6B72ED9E-CF89-4A15-B524-51272C9166B2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_1_Date_and_Time_Functions", "Lesson_8_1_Date_and_Time_Functions\Lesson_8_1_Date_and_Time_Functions.csproj", "{6B72ED9E-CF89-4A15-B524-51272C9166B2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Tools2", "Lesson_8_Tools2\Lesson_8_Tools2.csproj", "{4FBF1EDE-79A0-4CA3-BF7C-74362A7D27F8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_2_Web_Search_with_Tavily", "Lesson_8_2_Web_Search_with_Tavily\Lesson_8_2_Web_Search_with_Tavily.csproj", "{4FBF1EDE-79A0-4CA3-BF7C-74362A7D27F8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
@@ -50,9 +50,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "App_Data", "App_Data", "{4F
 		AI_Programming.mdf = AI_Programming.mdf
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Tools3", "Lesson_8_Tools3\Lesson_8_Tools3.csproj", "{551BF6E3-95FC-41DE-AD99-B3F5BF9BF4B5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_3_SQL_Database_Tools", "Lesson_8_3_SQL_Database_Tools\Lesson_8_3_SQL_Database_Tools.csproj", "{551BF6E3-95FC-41DE-AD99-B3F5BF9BF4B5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Tools4", "Lesson_8_Tools4\Lesson_8_Tools4.csproj", "{C59E1253-6DE7-47D1-A05A-455E81BE6C92}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_4_Provider_Hosted_Web_Search", "Lesson_8_4_Provider_Hosted_Web_Search\Lesson_8_4_Provider_Hosted_Web_Search.csproj", "{C59E1253-6DE7-47D1-A05A-455E81BE6C92}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_9_images_Voice_2", "Lesson_9_images_Voice_2\Lesson_9_images_Voice_2.csproj", "{832C886C-3C24-4AC9-8598-AD711C9FCD4C}"
 EndProject
@@ -62,19 +62,21 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinForm_4", "WinForm_4\WinF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp1", "ConsoleApp1\ConsoleApp1.csproj", "{5EA27676-5ED7-42AB-9487-125E7DBF44F1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Tools5", "Lesson_8_Tools5\Lesson_8_Tools5.csproj", "{8625BDD6-DD2D-423E-B2A9-C10B4D65A396}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_6_Combine_Local_and_Hosted_Tools", "Lesson_8_6_Combine_Local_and_Hosted_Tools\Lesson_8_6_Combine_Local_and_Hosted_Tools.csproj", "{8625BDD6-DD2D-423E-B2A9-C10B4D65A396}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinForm_5", "WinForm_5\WinForm_5.csproj", "{A4CE054D-B921-484A-B169-689898313B4B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_MCP", "Lesson_8_MCP\Lesson_8_MCP.csproj", "{1187A34F-1CDF-4D9F-8C9C-4811B1DD69BE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_7_Remote_MCP_for_Student_Apps", "Lesson_8_7_Remote_MCP_for_Student_Apps\Lesson_8_7_Remote_MCP_for_Student_Apps.csproj", "{1187A34F-1CDF-4D9F-8C9C-4811B1DD69BE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_Python_Plot", "Lesson_8_Python_Plot\Lesson_8_Python_Plot.csproj", "{BCE41652-C33E-4A27-AA11-76C2515883C8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_8_5_Python_Charts", "Lesson_8_5_Python_Charts\Lesson_8_5_Python_Charts.csproj", "{BCE41652-C33E-4A27-AA11-76C2515883C8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_9_Simple_Image", "Lesson_9_Simple_Image\Lesson_9_Simple_Image.csproj", "{86297700-8283-4F3F-B031-102653F698F2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_1_1_Tokens", "Lesson_1_1_Tokens\Lesson_1_1_Tokens.csproj", "{95205CB1-9507-4F1B-BC2D-D32EBBA7D158}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson_7_1_JSON", "Lesson_7_1_JSON\Lesson_7_1_JSON.csproj", "{BBAD02C2-7E85-4AFF-9726-4408FA2ADD99}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Lesson 8 - Agent tools", "Lesson 8 - Agent tools", "{AD846C0D-C71A-4F49-8070-AB8F18B8AF06}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -440,5 +442,14 @@ Global
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {19CB319E-D618-40B5-91C0-2A261DF450E5}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6B72ED9E-CF89-4A15-B524-51272C9166B2} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{4FBF1EDE-79A0-4CA3-BF7C-74362A7D27F8} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{551BF6E3-95FC-41DE-AD99-B3F5BF9BF4B5} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{C59E1253-6DE7-47D1-A05A-455E81BE6C92} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{8625BDD6-DD2D-423E-B2A9-C10B4D65A396} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{1187A34F-1CDF-4D9F-8C9C-4811B1DD69BE} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
+		{BCE41652-C33E-4A27-AA11-76C2515883C8} = {AD846C0D-C71A-4F49-8070-AB8F18B8AF06}
 	EndGlobalSection
 EndGlobal
