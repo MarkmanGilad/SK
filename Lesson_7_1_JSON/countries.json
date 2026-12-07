@@ -1,0 +1,12 @@
+{
+  "countries": [
+    {
+      "name": "Example A",
+      "population": 125000
+    },
+    {
+      "name": "Example B",
+      "population": 45000
+    }
+  ]
+}

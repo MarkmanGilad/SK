@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Google.GenAI;
 using Google.GenAI.Types;
 
@@ -15,7 +16,7 @@ public class Gemini_SDK
         this.systemPrompt = systemPrompt;
     }
 
-    public async Task<string> Call(string userMessage, Schema? responseSchema = null)
+    public async Task<string> Call(string userMessage, string? responseSchema = null)
     {
         history.Add(new Content {Role = "user",Parts = [new Part { Text = userMessage }]});
 
@@ -24,7 +25,7 @@ public class Gemini_SDK
         if (responseSchema is not null)
         {
             config.ResponseMimeType = "application/json";
-            config.ResponseSchema = responseSchema;
+            config.ResponseJsonSchema = JsonSerializer.Deserialize<JsonElement>(responseSchema);
         }
 
         if (!string.IsNullOrWhiteSpace(systemPrompt))
@@ -35,7 +36,7 @@ public class Gemini_SDK
         var response = await GeminiModel.Models.GenerateContentAsync(
             model: Model, contents: history, config: config
         );
-        var text = response.Candidates[0].Content.Parts[0].Text;
+        var text = response.Text ?? "";
         history.Add(new Content {Role = "model", Parts = [new Part { Text = text }]});
         return text;
     }

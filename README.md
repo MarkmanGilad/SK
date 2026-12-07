@@ -42,9 +42,13 @@ Keep the question fixed and change a setting in the selected provider’s file. 
 
 Ask for a long answer and watch the console display it as it arrives. The C# program reads updates with `await foreach`, prints each piece of text and keeps the completed reply for the conversation. [Lesson 6 code](Lesson_6_streaming/Program.cs)
 
-## Lesson 7 · Read structured answers in C#
+## Lesson 7.1 · Read and write JSON in C#
 
-Ask for countries and their populations, first as ordinary text, then as JSON described in the prompt. Finally, give the model a schema that specifies the fields and their types. The program deserializes the result into C# objects so the application can use the population as a number. [Lesson 7 code](Lesson_7_JSON/Program.cs)
+Run the project offline. Serialize one student and a list of students, then read `student.json` and `list.json` back into C# objects. Open `countries.json` to see an array inside an object. Compare its fields with the schema, then change a population and run again to see the number printed from `Country.Population`. [JSON example](Lesson_7_1_JSON/JSON_example.cs) · [Sample data](Lesson_7_1_JSON/countries.json) · [JSON Schema](Lesson_7_1_JSON/countries.schema.json)
+
+## Lesson 7.2 · Structured output from a model API
+
+Choose GPT, Gemini or Claude in `Program.cs`. The program asks the same population question three ways: as plain text, with a request for a JSON array in the prompt, and with a JSON Schema attached to the API request. In the last call, the model supplies the JSON that came from a local file in 7.1. The same `CountriesResponse` and `Country` classes let C# read and print each population. [Choose a provider](Lesson_7_2_Structured_Output/Program.cs) · [GPT](Lesson_7_2_Structured_Output/OpenAI_example.cs) · [Gemini](Lesson_7_2_Structured_Output/Gemini_example.cs) · [Claude](Lesson_7_2_Structured_Output/Claude_example.cs)
 
 ## Lesson 8 · Give an agent tools
 

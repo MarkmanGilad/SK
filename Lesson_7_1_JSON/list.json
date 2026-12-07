@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Daniel",
+    "grade": 95,
+    "subject": "Math"
+  },
+  {
+    "name": "Maya",
+    "grade": 88,
+    "subject": "CS"
+  }
+]

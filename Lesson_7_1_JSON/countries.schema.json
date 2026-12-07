@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "population": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "population"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "countries"
+  ],
+  "additionalProperties": false
+}
